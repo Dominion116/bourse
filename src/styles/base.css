@@ -1,0 +1,51 @@
+@font-face {
+  font-family: 'Anton Fallback';
+  src: local('Impact');
+  size-adjust: 88%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+html {
+  overflow-x: clip;
+  background: var(--color-canvas);
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  overflow-x: clip;
+  font: 400 var(--text-body) / 1.5 var(--font-sans);
+  font-optical-sizing: auto;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+[data-theme] { color: var(--color-ink); background: var(--color-canvas); }
+
+h1, h2, h3, h4 { color: var(--color-ink-strong); font-weight: 600; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+svg { display: block; }
+ul, ol { padding: 0; list-style: none; }
+
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+main:focus { outline: none; }
+
+.container { width: 100%; max-width: calc(var(--container) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: 1.08; letter-spacing: 0; color: var(--color-ink-strong); }
+.headline { font-size: var(--text-headline); line-height: 1.15; letter-spacing: -0.025em; font-weight: 600; }
+.eyebrow { font-size: var(--text-xs); line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-strong); }
+.subtle { color: var(--color-ink-subtle); }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; inset-block-start: 8px; inset-inline-start: 8px; z-index: var(--z-toast); padding: 12px 16px; border-radius: var(--radius-control); background: var(--color-inverse); color: var(--color-on-inverse); translate: 0 -200%; }
+.skip:focus { translate: 0 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

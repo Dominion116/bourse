@@ -1,0 +1,13 @@
+.illus__stage { display: block; width: 100%; height: 100%; border-radius: var(--radius-lg); overflow: hidden; }
+.vault__top { transform: translateY(-34px); }
+.vault__shield { transform: translateX(260px) rotate(20deg); }
+.vault__key { transform: scale(0.25); opacity: 0; }
+.vault[data-locked='true'] .vault__top, .vault[data-locked='true'] .vault__shield { transform: none; }
+.vault[data-locked='true'] .vault__key { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .vault__top { transition: transform 500ms var(--ease-out-expo); }
+  .vault__shield { transition: transform 700ms var(--ease-out-expo); }
+  .vault__key { transition: transform 300ms var(--ease-out), opacity var(--dur-fast) var(--ease-out); }
+  .vault[data-locked='true'] .vault__shield { transition-delay: 150ms; }
+  .vault[data-locked='true'] .vault__key { transition-delay: 600ms; }
+}

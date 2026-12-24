@@ -1,0 +1,116 @@
+/* Bourse tokens. Components read these roles and never use raw hex values. */
+:root {
+  color-scheme: light;
+  --color-canvas: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9e9eb;
+  --color-hairline: #dcdcdf;
+  --color-control-border: #7a7a7a;
+  --color-ink-strong: #0b0b0b;
+  --color-ink: #2e2e2e;
+  --color-ink-subtle: #5c5c5c;
+  --color-ink-dim: #8a8a8a; /* large display figures only */
+  --color-primary: #4355d6;
+  --color-primary-hover: #3344bb;
+  --color-on-primary: #ffffff;
+  --color-inverse: #0b0b0b;
+  --color-inverse-hover: #2e2e2e;
+  --color-on-inverse: #ffffff;
+  --color-band: #b8bff0;
+  --color-on-band: #0b0b0b;
+  --color-success-fill: #d3f3da;
+  --color-on-success: #0b6b2a;
+  --color-warning-fill: #fff1d6;
+  --color-on-warning: #8a4b00;
+  --color-danger-fill: #ffe5e2;
+  --color-on-danger: #b42318;
+
+  /* Illustration inks stay the same on every surface. */
+  --illus-line: #0b0b0b;
+  --illus-paper: #ffffff;
+  --illus-shade: #dedee0;
+  --illus-from: #b9c1f6;
+  --illus-to: #4f63dc;
+
+  --font-display: 'Anton', 'Anton Fallback', Impact, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --text-wordmark: clamp(5rem, min(30vw, 35svh), 24rem);
+  --text-display-xl: clamp(2.75rem, 1.2rem + 6.2vw, 6.5rem);
+  --text-display-lg: clamp(2.5rem, 1.5rem + 3.6vw, 5rem);
+  --text-headline: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-title: 1.25rem;
+  --text-body-lg: 1.125rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --gutter: 16px;
+  --section: clamp(80px, 10vw, 128px);
+  --container: 1280px;
+  --nav-h: 64px;
+  --hero-phone: max(56vw, 30svh); /* shared by the hero and the section its phones reach into */
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-control: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-float: 0 0 0 1px rgb(0 0 0 / 0.06), 0 6px 6px -3px rgb(0 0 0 / 0.06), 0 24px 24px -12px rgb(0 0 0 / 0.1);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-press: 160ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --dur-hero: 700ms;
+
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-toast: 70;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #161616;
+  --color-surface: #212121;
+  --color-surface-2: #2e2e2e;
+  --color-hairline: #383838;
+  --color-control-border: #8a8a8a;
+  --color-ink-strong: #f4f4f4;
+  --color-ink: #d6d6d6;
+  --color-ink-subtle: #a8a8a8;
+  --color-ink-dim: #7a7a7a;
+  --color-primary: #9da8f6;
+  --color-primary-hover: #b8bff0;
+  --color-on-primary: #0b0b0b;
+  --color-inverse: #f4f4f4;
+  --color-inverse-hover: #d6d6d6;
+  --color-on-inverse: #0b0b0b;
+  --color-success-fill: #12301b;
+  --color-on-success: #6bdc93;
+  --color-warning-fill: #2e2210;
+  --color-on-warning: #f5b94a;
+  --color-danger-fill: #3a1512;
+  --color-on-danger: #ff8a80;
+}
+
+@media (min-width: 640px) { :root { --gutter: 24px; --hero-phone: clamp(172px, min(34vw, 36svh), 300px); } }
+@media (min-width: 1024px) { :root { --gutter: 40px; --nav-h: 72px; } }

@@ -1,0 +1,28 @@
+.view { position: relative; border-radius: var(--radius-lg); overflow: hidden; container-type: inline-size; isolation: isolate; }
+.view__side { padding: clamp(20px, 4cqw, 40px); }
+.view__side:not(.view__side--public) { background: var(--color-surface); height: 100%; }
+.view__mine { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.view__head { margin-block-end: 24px; }
+.view__who { font-weight: 500; color: var(--color-ink-subtle); }
+.view__total { font-size: clamp(1.5rem, 5cqw, 2.75rem); height: 1.25em; line-height: 1.25; font-weight: 600; letter-spacing: -0.03em; color: var(--color-ink-strong); }
+.view__side--public .view__head { text-align: end; }
+.view__total .mono { font-weight: 500; letter-spacing: -0.04em; }
+.view__row { display: grid; grid-template-columns: 36px 1.2fr 1.4fr 1fr; align-items: center; gap: 16px; min-height: 64px; border-block-start: 1px solid var(--color-hairline); font-size: 0.9375rem; color: var(--color-ink-strong); }
+.view__name { font-weight: 600; }
+.view__amount, .view__value { line-height: 20px; }
+.view__value { text-align: end; font-weight: 500; }
+.view__side .mono { font-size: 0.875rem; font-weight: 400; color: var(--color-ink); }
+.view__side .view__total .mono { font-size: 0.85em; line-height: 1; color: var(--color-ink-strong); font-weight: 500; }
+.view input { position: absolute; inset: 0; width: calc(100% + 44px); margin-inline-start: -22px; height: 100%; margin-block: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.view input::-webkit-slider-thumb { width: 44px; height: 100cqh; }
+.view__bar { position: absolute; inset-block: 0; inset-inline-start: var(--at); width: 2px; margin-inline-start: -1px; background: var(--color-primary); pointer-events: none; }
+.view__grip { position: absolute; inset-block-start: 50%; inset-inline-start: 50%; display: grid; place-items: center; width: 48px; height: 48px; translate: -50% -50%; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); }
+.view input:focus-visible + .view__bar .view__grip { outline: 3px solid var(--color-on-primary); outline-offset: -6px; }
+@container (max-width: 640px) {
+  .view__row { grid-template-columns: 36px 1fr auto; gap: 2px 12px; align-content: center; padding-block: 10px; }
+  .view__amount { grid-column: 2; grid-row: 2; font-size: 0.8125rem; }
+  .view__name { grid-column: 2; grid-row: 1; }
+  .view__value { grid-column: 3; grid-row: 1 / 3; }
+  .view__row .token { grid-row: 1 / 3; }
+  .view__side .mono { font-size: 0.75rem; }
+}
