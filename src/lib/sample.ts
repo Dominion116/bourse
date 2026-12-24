@@ -1,11 +1,11 @@
 /** Example figures for the marketing page. None of these are live prices. */
-export type Asset = { symbol: string; name: string; mark: string; tone: string; ink?: string; price: number; units: number; change: number; handle: string };
+export type Asset = { symbol: string; name: string; mark: string; tone: string; ink?: string; price: number; units: number; change: number; handle: string; /** The example dividend for one share. */ dividend?: number; about: string };
 
 export const assets: Asset[] = [
-  { symbol: 'NVDAon', name: 'NVIDIA', mark: 'nvidia', tone: '#000000', ink: '#76b900', price: 182.4, units: 12.5, change: 1.72, handle: '0x7f3a91…c41e' },
-  { symbol: 'AAPLon', name: 'Apple', mark: 'apple', tone: '#ffffff', ink: '#000000', price: 228.65, units: 10, change: 0.38, handle: '0x18be04…9d72' },
-  { symbol: 'TSLAon', name: 'Tesla', mark: 'tesla', tone: '#e31937', ink: '#ffffff', price: 341.2, units: 4, change: -1.14, handle: '0xe290c7…05af' },
-  { symbol: 'T-bill fund', name: 'US Treasury bills', mark: 'treasury', tone: '#4355d6', price: 1.03, units: 1000, change: 0.01, handle: '0x5cd816…b3e8' },
+  { symbol: 'NVDAon', name: 'NVIDIA', mark: 'nvidia', tone: '#000000', ink: '#76b900', price: 182.4, units: 12.5, change: 1.72, handle: '0x7f3a91…c41e', dividend: 0.04, about: 'This token follows the share price of NVIDIA, which designs graphics and AI chips. It pays a dividend when NVIDIA does.' },
+  { symbol: 'AAPLon', name: 'Apple', mark: 'apple', tone: '#ffffff', ink: '#000000', price: 228.65, units: 10, change: 0.38, handle: '0x18be04…9d72', dividend: 0.26, about: 'This token follows the share price of Apple, which makes the iPhone and the Mac. It pays a dividend when Apple does.' },
+  { symbol: 'TSLAon', name: 'Tesla', mark: 'tesla', tone: '#e31937', ink: '#ffffff', price: 341.2, units: 4, change: -1.14, handle: '0xe290c7…05af', about: 'This token follows the share price of Tesla, which makes electric cars and batteries. Tesla does not pay a dividend.' },
+  { symbol: 'T-bill fund', name: 'US Treasury bills', mark: 'treasury', tone: '#4355d6', price: 1.03, units: 1000, change: 0.01, handle: '0x5cd816…b3e8', about: 'This fund holds short-term loans to the US government. It pays no dividend, because the interest makes its price rise a little every day.' },
 ];
 export const cash: { symbol: string; name: string; mark: string; tone: string; ink?: string; value: number; handle: string } = { symbol: 'cUSD', name: 'Cash', mark: 'coin', tone: '#0b6b2a', value: 640.2, handle: '0xa4076d…e21b' };
 

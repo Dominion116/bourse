@@ -1,6 +1,9 @@
 /**
  * The one interface every screen talks to. The preview fills it with example data.
  * The chain version (Privy, Zama SDK, viem) will implement the same methods.
+ *
+ * Methods that start with `decrypt` read encrypted values, which only the signed-in address can do.
+ * Methods that start with `get` read what anybody could read.
  */
 
 /** Money, shares and prices, as whole numbers with 6 decimals, like the encrypted amounts onchain. */
@@ -15,7 +18,7 @@ export type HistoryPoint = { date: string; value: Amount };
 export type Portfolio = {
   cash: Amount;
   holdings: Holding[];
-  dividends: { owed: Amount; received: Amount };
+  dividends: { owed: Amount; received: Amount; bySymbol: { symbol: string; owed: Amount }[] };
   /** The daily worth of the shares, oldest first. Cash is not included. */
   history: HistoryPoint[];
 };
@@ -24,11 +27,58 @@ export type Quote = { price: Amount; change: number };
 
 export type FundingStep = 'sending' | 'encrypting' | 'gas';
 
+export type Side = 'buy' | 'sell';
+/** Everything about a batch is public except what each investor put in. */
+export type Batch = {
+  id: string; symbol: string; side: Side;
+  /** How many investors are in it. This includes you if `joined` is true. */
+  investors: number; joined: boolean;
+  closesAt: number; settled: boolean;
+  /** What the whole batch came to, in dollars for a buy and in units for a sale. It is only known after settlement. */
+  total?: Amount;
+};
+export type Order = {
+  id: string; batchId: string; symbol: string; side: Side;
+  /** Dollars for a buy, units for a sale. */
+  amount: Amount;
+  placedAt: number;
+  /** A waiting order sits in an open batch. A ready order has settled and can be claimed. */
+  state: 'waiting' | 'ready' | 'claimed';
+  /** Units for a buy, dollars for a sale. It is only known after settlement. */
+  fill?: Amount;
+  price?: Amount;
+  planId?: string;
+};
+export type OrderStep = 'encrypting' | 'joining';
+export type SettleStep = 'closing' | 'decrypting' | 'swapping';
+export type TradingRules = { minInvestors: number; windowMs: number; /** The public difference from the board price, where 0.001 means 0.1%. */ spread: number };
+
+export type ActivityKind = 'deposit' | 'buy' | 'sell' | 'dividend' | 'plan-buy' | 'plan-fund' | 'plan-return';
+/** One finished event. The three signed amounts say how it changed each balance. */
+export type Activity = { id: string; date: number; kind: ActivityKind; symbol?: string; price?: Amount; units: Amount; cash: Amount; budget: Amount };
+
+export type Every = 'week' | 'fortnight' | 'month';
+export type Plan = { id: string; symbol: string; every: Every; amount: Amount; remaining: Amount; nextRun: number; paused: boolean };
+export type NewPlan = { symbol: string; every: Every; amount: Amount; budget: Amount };
+
+/** The rate of a dividend is public. What each investor is owed is not. */
+export type Dividend = { symbol: string; rate: Amount; date: number };
+
+export type Client = { address: string; since: number };
+export type ClientBooks = { cash: Amount; holdings: Holding[]; owed: Amount; received: Amount };
+
+/** What a block explorer shows for the signed-in address. */
+export type PublicRecord = {
+  balances: { symbol: string; handle: string }[];
+  events: { id: string; date: number; what: string; handle?: string }[];
+};
+
 export interface BourseData {
   /** True while the numbers are examples and nothing reaches a blockchain. */
   readonly preview: boolean;
   /** The most test money one request can add. */
   readonly fundingLimit: Amount;
+  readonly rules: TradingRules;
 
   getAccount(): Account;
   subscribe(onChange: () => void): () => void;
@@ -43,11 +93,43 @@ export interface BourseData {
   finishOnboarding(): Promise<void>;
 
   getQuotes(): Promise<Record<string, Quote>>;
+  getPriceHistory(symbol: string): Promise<HistoryPoint[]>;
   decryptPortfolio(): Promise<Portfolio>;
+
+  /** The batch that a new order would join now, or an older one if you pass its id. */
+  getBatch(symbol: string, side: Side, id?: string): Promise<Batch>;
+  decryptOrders(): Promise<Order[]>;
+  /** Joins the batch the investor was shown. It fails, and sends nothing, if that batch has already closed. */
+  placeOrder(order: { symbol: string; side: Side; amount: Amount; batchId: string }, onStep: (step: OrderStep) => void): Promise<Order>;
+  settleBatch(batchId: string, onStep: (step: SettleStep) => void): Promise<void>;
+  claimOrder(orderId: string): Promise<Order>;
+
+  /** Every finished event, newest first. */
+  decryptActivity(): Promise<Activity[]>;
+
+  decryptPlans(): Promise<Plan[]>;
+  createPlan(plan: NewPlan): Promise<void>;
+  setPlanPaused(planId: string, paused: boolean): Promise<void>;
+  topUpPlan(planId: string, amount: Amount): Promise<void>;
+  /** Returns the whole unspent budget to cash and ends the plan. */
+  endPlan(planId: string): Promise<Amount>;
+
+  getDividends(): Promise<Dividend[]>;
   claimDividends(): Promise<Amount>;
 
-  /** Only the preview has this. It fills an empty account so that people can see a full one. */
+  getAccountant(): Promise<Client | null>;
+  shareWith(address: string): Promise<void>;
+  stopSharing(): Promise<void>;
+  /** The people who named the signed-in address as their accountant. */
+  getClients(): Promise<Client[]>;
+  decryptClient(address: string): Promise<ClientBooks>;
+
+  getPublicRecord(): Promise<PublicRecord>;
+
+  /** Only the preview has these. They fill empty screens so that people can see full ones. */
   loadExample?(): Promise<void>;
+  loadExampleClients?(): Promise<void>;
+  declareExampleDividend?(): Promise<void>;
 }
 
 /** An error whose message can be shown to the reader as it is. */

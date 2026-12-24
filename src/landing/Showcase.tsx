@@ -35,7 +35,7 @@ export function Showcase() {
     },
     {
       id: 'app-share', eyebrow: 'You share access', title: 'Your accountant sees what you allow.',
-      body: 'Use the switch to give access or take it away. Your order amounts stay private in both cases.',
+      body: 'Use the switch to give access or take it away. The amounts in your plans stay private in both cases.',
       label: 'An example sharing page', screen: <ShareScreen shared={shared} onChange={setShared} />,
       extra: <div className="card showcase__note" role="status"><Token mark="person" tone={shared ? 'var(--color-primary)' : 'var(--color-ink-subtle)'} /><div><p className="subtle">{shared ? 'Your accountant sees this total.' : 'Your accountant sees no total.'}</p><p className={shared ? 'showcase__total num' : 'showcase__total mono'}>{shared ? usd(total) : '0xc9e1…7a04'}</p></div></div>,
     },
