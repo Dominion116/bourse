@@ -1,8 +1,7 @@
 import type { NavItem } from '../components/Nav';
 import type { Question } from '../components/Accordion';
 
-/** Set this to the app's address once onboarding is live. Until then the buttons explain that it is not open. */
-export const APP_URL: string | null = null;
+export const APP_URL = '/app/';
 
 export const navItems: NavItem[] = [
   { href: '#how', label: 'How it works' },

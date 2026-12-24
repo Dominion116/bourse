@@ -3,10 +3,10 @@ import { useScrollFrame } from '../lib/motion';
 import { Mark, MenuIcon } from './icons';
 
 export type NavItem = { href: string; label: string };
-type Props = { items: NavItem[]; onLogIn?: () => void; onSignUp?: () => void; showLinks?: boolean };
+type Props = { items: NavItem[]; accountHref?: string; showLinks?: boolean };
 
 /** Every link in the desktop bar also lives in the drop-down menu below 1024px. */
-export function Nav({ items, onLogIn, onSignUp, showLinks = true }: Props) {
+export function Nav({ items, accountHref, showLinks = true }: Props) {
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -33,8 +33,6 @@ export function Nav({ items, onLogIn, onSignUp, showLinks = true }: Props) {
     return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', outside); wide.removeEventListener('change', close); };
   }, [open]);
 
-  const pick = (then?: () => void) => () => { setOpen(false); then?.(); };
-
   return (
     <header ref={root} className="nav nav--full" data-theme={dark ? 'dark' : 'light'}>
       <div className="container nav__bar">
@@ -44,19 +42,19 @@ export function Nav({ items, onLogIn, onSignUp, showLinks = true }: Props) {
         </div>
         <a className="nav__mark" href="/" aria-label="Go to the Bourse home page"><Mark /></a>
         <div className="nav__end">
-          {onLogIn && <div className="nav__account">
-            <button type="button" className="nav__item" onClick={onLogIn}>Log in</button>
-            <button type="button" className="nav__item" onClick={onSignUp}>Sign up</button>
+          {accountHref && <div className="nav__account">
+            <a className="nav__item" href={accountHref}>Log in</a>
+            <a className="nav__item" href={accountHref}>Sign up</a>
           </div>}
           <button ref={toggle} type="button" className="icon-btn nav__toggle" aria-expanded={open} aria-controls={id} aria-label={open ? 'Close the menu' : 'Open the menu'} onClick={() => setOpen(!open)}><MenuIcon /></button>
         </div>
       </div>
       <nav id={id} className="nav__drop" data-open={open} aria-label="Menu">
         <ul>
-          {items.map((i) => <li key={i.href}><a href={i.href} onClick={pick()}>{i.label}</a></li>)}
-          {onLogIn && <li><button type="button" onClick={pick(onLogIn)}>Log in</button></li>}
+          {items.map((i) => <li key={i.href}><a href={i.href} onClick={() => setOpen(false)}>{i.label}</a></li>)}
+          {accountHref && <li><a href={accountHref}>Log in</a></li>}
         </ul>
-        {onSignUp && <button type="button" className="btn" onClick={pick(onSignUp)}>Sign up</button>}
+        {accountHref && <a className="btn" href={accountHref}>Sign up</a>}
       </nav>
     </header>
   );
