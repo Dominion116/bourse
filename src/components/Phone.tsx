@@ -184,7 +184,7 @@ export function IncomeScreen() {
 }
 
 export function ShareScreen({ shared, onChange }: { shared: boolean; onChange: (next: boolean) => void }) {
-  const rows = [['Your balances', shared], ['Your dividends', shared], ['Your order amounts', false]] as const;
+  const rows = [['Your balances', shared], ['Your order sizes', shared], ['Your plan amounts', false]] as const;
   return (
     <>
       <span className="phone__grab" />

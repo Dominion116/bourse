@@ -1,120 +1,106 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Coin } from '../components/Coin';
+import { useState } from 'react';
 import { Dialog } from '../components/Dialog';
 import { Lock } from '../components/icons';
-import { Token } from '../components/Phone';
-import { formatUnits, formatUsd, worth } from '../data/amount';
+import { formatUsd, worth } from '../data/amount';
 import { data } from '../data/preview';
-import type { Amount, Portfolio, Quote } from '../data/types';
-import { assets, cash as cashAsset, percent } from '../lib/sample';
+import { cash as cashAsset } from '../lib/sample';
 import { AddMoney } from './AddMoney';
 import { HistoryChart } from './HistoryChart';
-import { BusyButton, Problem } from './parts';
+import { Holdings } from './Holdings';
+import { OpenOrders, unfinished } from './Orders';
+import { AssetToken, BusyButton, Empty, Page, Problem, Ready } from './parts';
+import { href } from './router';
+import { Money, orderWorth, useBooks, useStore } from './store';
 import { useTask } from './useTask';
 
-const HIDE = 'bourse-hide';
-const remember = (hide: boolean) => { try { localStorage.setItem(HIDE, hide ? '1' : ''); } catch { /* The choice then lasts until the page closes. */ } };
-const wasHidden = () => { try { return localStorage.getItem(HIDE) === '1'; } catch { return false; } };
-
-export function Home({ onPrivacy }: { onPrivacy: () => void }) {
-  const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
-  const [quotes, setQuotes] = useState<Record<string, Quote>>({});
-  const [hidden, setHidden] = useState(wasHidden);
+export function Home() {
+  const { books, error, hidden, setHidden, refresh, say, showPrivacy } = useStore();
   const [adding, setAdding] = useState(false);
-  const [message, setMessage] = useState('');
-  const opening = useTask();
-  const claiming = useTask();
-  const title = useRef<HTMLHeadingElement>(null);
-
-  const refresh = useCallback(async () => {
-    const [p, q] = await Promise.all([data.decryptPortfolio(), data.getQuotes()]);
-    setPortfolio(p);
-    setQuotes(q);
-  }, []);
-  const open = () => void opening.run(refresh);
-  useEffect(() => { document.title = 'Your portfolio | Bourse'; title.current?.focus({ preventScroll: true }); open(); /* Runs once, when the screen opens. */ // eslint-disable-line
-  }, []);
-  useEffect(() => { if (!message) return; const t = setTimeout(() => setMessage(''), 6000); return () => clearTimeout(t); }, [message]);
-
-  const money = (a: Amount) => (hidden ? '••••••' : formatUsd(a));
-  const spoken = (a: Amount) => (hidden ? <><span aria-hidden="true">••••••</span><span className="sr-only">This amount is hidden.</span></> : money(a));
-  const rows = (portfolio?.holdings ?? []).flatMap((h) => { const asset = assets.find((a) => a.symbol === h.symbol), quote = quotes[h.symbol]; return asset && quote ? [{ ...h, asset, quote, value: worth(h.units, quote.price) }] : []; });
-  const shares = rows.reduce((sum, r) => sum + r.value, 0n);
-  const claim = () => void claiming.run(async () => { const got = await data.claimDividends(); await refresh(); setMessage(`Your ${hidden ? 'dividend' : `${formatUsd(got)} dividend`} is now in your cash.`); });
-  const example = () => void opening.run(async () => { await data.loadExample!(); await refresh(); });
-
+  let total = 0n;
+  if (books) {
+    const { portfolio, quotes, orders, plans } = books;
+    total = portfolio.cash + portfolio.holdings.reduce((sum, h) => sum + worth(h.units, quotes[h.symbol].price), 0n)
+      + unfinished(orders).reduce((sum, o) => sum + orderWorth(o, quotes), 0n) + plans.reduce((sum, p) => sum + p.remaining, 0n);
+  }
   return (
-    <main id="main" tabIndex={-1} className="container home">
-      <header className="home__head">
-        <div>
-          <h1 ref={title} tabIndex={-1} className="home__title">Your portfolio is worth</h1>
-          {portfolio ? <p className="home__total num">{spoken(shares + portfolio.cash)}</p> : <span className="skeleton home__total-wait" />}
-          <button type="button" className="privacy" onClick={onPrivacy}><Lock width="16" height="16" />Only you can read this number.</button>
-        </div>
-        <div className="home__actions">
-          <button type="button" className="btn btn--secondary" aria-pressed={hidden} onClick={() => { setHidden(!hidden); remember(!hidden); setMessage(''); }}>{hidden ? 'Show the amounts' : 'Hide the amounts'}</button>
-          <button type="button" className="btn" onClick={() => setAdding(true)}>Add money</button>
-        </div>
-      </header>
-
-      {!portfolio && opening.error ? (
-        <section className="card home__failed"><Problem>{opening.error}</Problem><button type="button" className="btn btn--sm" onClick={open}>Decrypt my balances again</button></section>
-      ) : !portfolio ? (
-        <section className="card home__wait" aria-busy="true"><p role="status">Your balances are being decrypted on this device.</p>{[0, 1, 2, 3].map((i) => <div key={i} className="home__wait-row"><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div>)}</section>
-      ) : (
-        <div className="home__grid">
-          <div className="home__main">
-            {portfolio.history.length > 1 && (
-              <section className="card" aria-labelledby="history-title">
-                <h2 id="history-title">Your shares over the last {portfolio.history.length} days</h2>
-                {hidden ? <p className="subtle">The chart is hidden along with your amounts.</p> : <HistoryChart points={portfolio.history} />}
-              </section>
-            )}
-            <section className="card" aria-labelledby="holdings-title">
-              <div className="home__cardhead"><h2 id="holdings-title">What you own</h2>{rows.length > 0 && <p className="subtle num">{hidden ? 'The total is hidden.' : `It is worth ${formatUsd(shares)}.`}</p>}</div>
-              {rows.length ? (
-                <ul className="holdings">{rows.map((r) => (
-                  <li key={r.symbol}>
-                    <Token mark={r.asset.mark} tone={r.asset.tone} ink={r.asset.ink} />
-                    <div><p className="holdings__name">{r.symbol}</p><p className="subtle">{r.asset.name}, testnet mock</p></div>
-                    <div className="holdings__price num"><p>{formatUsd(r.quote.price)}</p><p className={r.quote.change < 0 ? 'down' : 'up'}>{percent(r.quote.change)}<span className="sr-only"> today</span></p></div>
-                    <div className="holdings__value num"><p>{spoken(r.value)}</p><p className="subtle">{hidden ? '••••' : formatUnits(r.units)} {r.symbol === 'T-bill fund' ? 'units' : 'shares'}</p></div>
-                  </li>))}
-                </ul>
-              ) : (
-                <div className="empty">
-                  <Coin size={96} angle={0.5} rotate={-20} />
-                  <h3>You have not bought anything yet.</h3>
-                  <p className="subtle">Buying and selling come in the next version. Until then, you can fill this account with an example to see how it looks.</p>
-                  {data.loadExample && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={opening.busy} onClick={example}>Show an example portfolio</BusyButton>}
-                  {opening.error && <Problem>{opening.error}</Problem>}
-                </div>
-              )}
-            </section>
-          </div>
-          <div className="home__rest">
-            <section className="card" aria-labelledby="cash-title">
-              <div className="home__cardhead"><h2 id="cash-title">Cash</h2><Token mark={cashAsset.mark} tone={cashAsset.tone} /></div>
-              <p className="home__figure num">{spoken(portfolio.cash)}</p>
-              <p className="subtle">{portfolio.cash ? 'You hold it as cUSD, which is encrypted test money.' : 'You have no cash yet. Add some to get started.'}</p>
-            </section>
-            <section className="card" aria-labelledby="income-title">
-              <h2 id="income-title">Income</h2>
-              <p className="home__figure num">{spoken(portfolio.dividends.owed)}</p>
-              <p className="subtle">{portfolio.dividends.owed ? 'This dividend is waiting for you to claim it.' : 'You have no dividends to claim right now.'}</p>
-              {claiming.error && <Problem>{claiming.error}</Problem>}
-              {portfolio.dividends.owed > 0n && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={claiming.busy} onClick={claim}>{hidden ? 'Claim the dividend' : `Claim ${formatUsd(portfolio.dividends.owed)}`}</BusyButton>}
-              <p className="home__line"><span>Received so far</span><span className="num">{spoken(portfolio.dividends.received)}</span></p>
-            </section>
-          </div>
-        </div>
-      )}
-      <p className="home__foot subtle">Prices are examples and do not update.</p>
-
+    <Page
+      tab="Your portfolio"
+      title={<><span className="home__title">Your portfolio is worth</span>{books ? <span className="home__total num"><Money of={total} /></span> : error ? null : <span className="skeleton home__total-wait" />}</>}
+      lede={<button type="button" className="privacy" onClick={showPrivacy}><Lock width="16" height="16" />{books?.shared ? 'Only you and your accountant can read this number.' : 'Only you can read this number.'}</button>}
+      actions={<>
+        <button type="button" className="btn btn--secondary" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>{hidden ? 'Show the amounts' : 'Hide the amounts'}</button>
+        <button type="button" className="btn" onClick={() => setAdding(true)}>Add money</button>
+      </>}
+    >
+      <Ready>{() => <Overview />}</Ready>
+      <p className="foot subtle">Prices are examples and do not update.</p>
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add test dollars to your cash." actions={null}>
-        {adding && <AddMoney onDone={(amount) => { setAdding(false); void refresh().catch(() => setPortfolio(null)); setMessage(`${formatUsd(amount)} is now in your cash.`); }} />}
+        {adding && <AddMoney onDone={(amount) => { setAdding(false); void refresh(); say(hidden ? 'Your test dollars are now in your cash.' : `${formatUsd(amount)} is now in your cash.`); }} />}
       </Dialog>
-      <div className="toast" role="status" data-show={!!message}>{message}</div>
-    </main>
+    </Page>
+  );
+}
+
+function Overview() {
+  const { portfolio, quotes, orders, plans } = useBooks();
+  const { refresh, hidden } = useStore();
+  const opening = useTask();
+  const { cash, holdings, dividends, history } = portfolio;
+  const shares = holdings.reduce((sum, h) => sum + worth(h.units, quotes[h.symbol].price), 0n);
+  const ordered = unfinished(orders).reduce((sum, o) => sum + orderWorth(o, quotes), 0n);
+  const planned = plans.reduce((sum, p) => sum + p.remaining, 0n);
+  const example = () => void opening.run(async () => { await data.loadExample!(); await refresh(); });
+  return (
+    <div className="split-view">
+      <div className="split-view__main">
+        <OpenOrders />
+        {history.length > 1 && (
+          <section className="card" aria-labelledby="history-title">
+            <h2 id="history-title">Your shares over the last {history.length} days</h2>
+            {hidden ? <p className="subtle">The chart is hidden along with your amounts.</p> : <HistoryChart points={history} label="Worth of your shares by day" say={(d, v) => `On ${d} your shares were worth ${v}.`} />}
+            {!hidden && <p className="subtle card__lede">Buying and selling moves this line too, not only prices.</p>}
+          </section>
+        )}
+        <section className="card" aria-labelledby="holdings-title">
+          <div className="cardhead"><h2 id="holdings-title">What you own</h2>{holdings.length > 0 && <p className="subtle num">{hidden ? 'The total is hidden.' : `It is worth ${formatUsd(shares)}.`}</p>}</div>
+          {holdings.length ? <Holdings holdings={holdings} quotes={quotes} linked /> : (
+            <Empty title="You do not own anything yet." action={<div className="empty__actions">
+              <a className="btn btn--sm" href={href('invest')}>Choose something to buy</a>
+              {data.loadExample && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={opening.busy} onClick={example}>Show an example portfolio</BusyButton>}
+            </div>}>Your first order appears here once it settles and you claim it. You can also fill this account with an example to see how it looks.</Empty>
+          )}
+          {opening.error && <Problem>{opening.error}</Problem>}
+        </section>
+      </div>
+      <div className="split-view__rest">
+        <section className="card" aria-labelledby="cash-title">
+          <div className="cardhead"><h2 id="cash-title">Cash</h2><AssetToken asset={cashAsset} /></div>
+          <p className="figure num"><Money of={cash} /></p>
+          <p className="subtle">{cash ? 'You hold it as cUSD, which is encrypted test money.' : 'You have no cash to spend right now.'}</p>
+          {ordered > 0n && <p className="line"><span>In open orders</span><span className="num"><Money of={ordered} /></span></p>}
+          {planned > 0n && <p className="line"><span>Set aside in plans</span><span className="num"><Money of={planned} /></span></p>}
+        </section>
+        <section className="card" aria-labelledby="income-title">
+          <h2 id="income-title">Income</h2>
+          <p className="figure num"><Money of={dividends.owed} /></p>
+          <p className="subtle">{dividends.owed ? 'This dividend is waiting for you to claim it.' : 'You have no dividends to claim right now.'}</p>
+          <ClaimDividends />
+          <p className="line"><span>Received so far</span><span className="num"><Money of={dividends.received} /></span></p>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export function ClaimDividends() {
+  const { portfolio: { dividends } } = useBooks();
+  const { refresh, say, hidden } = useStore();
+  const task = useTask();
+  const claim = () => void task.run(async () => { const got = await data.claimDividends(); await refresh(); say(`Your ${hidden ? 'dividend' : `${formatUsd(got)} dividend`} is now in your cash.`); });
+  return (
+    <>
+      {task.error && <Problem>{task.error}</Problem>}
+      {dividends.owed > 0n && <BusyButton type="button" className="btn btn--sm" busy={task.busy} onClick={claim}>{hidden ? 'Claim the dividend' : `Claim ${formatUsd(dividends.owed)}`}</BusyButton>}
+    </>
   );
 }
