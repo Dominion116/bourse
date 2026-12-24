@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { Accordion } from '../components/Accordion';
 import { Band } from '../components/Band';
-import { Dialog } from '../components/Dialog';
 import { Nav } from '../components/Nav';
 import { ViewSlider } from '../components/ViewSlider';
 import { Facts } from './Facts';
@@ -12,14 +10,12 @@ import { Statement } from './Statement';
 import { APP_URL, footerLines, heroLines, navItems, questions } from './content';
 
 export function Landing() {
-  const [waiting, setWaiting] = useState(false);
-  const start = () => { if (APP_URL) location.href = APP_URL; else setWaiting(true); };
   return (
     <>
       <a className="skip" href="#main">Skip to the main content</a>
-      <Nav items={navItems} onLogIn={start} onSignUp={start} />
+      <Nav items={navItems} accountHref={APP_URL} />
       <main id="main" tabIndex={-1}>
-        <Hero onStart={start} band={<Band lines={heroLines} />} />
+        <Hero band={<Band lines={heroLines} />} />
         <Statement />
         <Facts />
         <section className="public container" id="public" aria-labelledby="public-title">
@@ -29,7 +25,7 @@ export function Landing() {
           </div>
           <ViewSlider />
         </section>
-        <Showcase onStart={start} />
+        <Showcase />
         <section className="questions container" id="questions" aria-labelledby="questions-title">
           <div className="questions__head">
             <h2 id="questions-title" className="headline">You may want to ask us these first.</h2>
@@ -40,14 +36,6 @@ export function Landing() {
       </main>
       <Band lines={footerLines} />
       <Footer />
-      <Dialog
-        open={waiting}
-        onClose={() => setWaiting(false)}
-        title="Bourse is not open yet."
-        actions={<><a className="btn btn--secondary btn--sm" href="#public" onClick={() => setWaiting(false)}>Compare both views</a><button type="button" className="btn btn--sm" onClick={() => setWaiting(false)}>Close this message</button></>}
-      >
-        <p>We are still building the testnet app. When it opens, you will sign in with your email and receive test dollars, so you can try everything without spending your own money.</p>
-      </Dialog>
     </>
   );
 }

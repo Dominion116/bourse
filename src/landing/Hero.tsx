@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Coin, type CoinHandle } from '../components/Coin';
 import { AssetScreen, MarketScreen, Phone } from '../components/Phone';
 import { useEased, usePointer, useScrollFrame } from '../lib/motion';
+import { APP_URL } from './content';
 
 /* x and y are the coin's centre as a share of the hero. Depth sets how far it follows the pointer. */
 const COINS = [
@@ -42,7 +43,7 @@ function Coins({ hero }: { hero: React.RefObject<HTMLElement | null> }) {
   );
 }
 
-export function Hero({ onStart, band }: { onStart: () => void; band: ReactNode }) {
+export function Hero({ band }: { band: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const phones = useRef<HTMLDivElement>(null);
   useScrollFrame(() => {
@@ -57,7 +58,7 @@ export function Hero({ onStart, band }: { onStart: () => void; band: ReactNode }
         <h1 id="hero-title" className="hero__word display" aria-label="Bourse">
           {[...'Bourse'].map((letter, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as CSSProperties}>{letter}</span>)}
         </h1>
-        <button type="button" className="btn hero__cta" onClick={onStart}>Start investing</button>
+        <a className="btn hero__cta" href={APP_URL}>Start investing</a>
       </div>
       <div ref={phones} className="hero__phones">
         <div className="hero__phone hero__phone--b"><div><Phone decorative><AssetScreen /></Phone></div></div>

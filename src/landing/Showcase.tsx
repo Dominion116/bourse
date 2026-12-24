@@ -2,8 +2,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { AssetScreen, IncomeScreen, OrderScreen, Phone, ShareScreen, Token } from '../components/Phone';
 import { useScrollFrame } from '../lib/motion';
 import { assets, total, usd } from '../lib/sample';
+import { APP_URL } from './content';
 
-export function Showcase({ onStart }: { onStart: () => void }) {
+export function Showcase() {
   const [shared, setShared] = useState(true);
   const [active, setActive] = useState(0);
   const slides = useRef<(HTMLElement | null)[]>([]);
@@ -18,7 +19,7 @@ export function Showcase({ onStart }: { onStart: () => void }) {
       id: 'app-stock', eyebrow: 'You follow a stock', title: 'The price is public, and your position is not.',
       body: 'Everyone sees the same chart. The number of shares you hold is decrypted on your own device, so it appears on your screen and nowhere else.',
       label: 'An example stock page', screen: <AssetScreen interactive />,
-      extra: <button type="button" className="btn" onClick={onStart}>Start investing</button>,
+      extra: <a className="btn" href={APP_URL}>Start investing</a>,
     },
     {
       id: 'app-order', eyebrow: 'You place an order', title: 'You type an amount, and we never learn it.',

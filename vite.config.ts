@@ -5,6 +5,6 @@ export default defineConfig({
   appType: 'mpa',
   plugins: [react()],
   build: {
-    rollupOptions: { input: { landing: 'index.html', design: 'design/index.html' } },
+    rollupOptions: { input: { landing: 'index.html', design: 'design/index.html', app: 'app/index.html' } },
   },
 });

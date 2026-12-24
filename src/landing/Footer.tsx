@@ -22,7 +22,7 @@ export function Footer() {
       <div className="footer__out"><ul className="container">
         {LINKS.map((l) => <li key={l.href}><a className="footer__pill" href={l.href} target="_blank" rel="noreferrer" style={{ '--tone': l.tone, '--tone-ink': l.ink } as React.CSSProperties}>{l.label}<ArrowUpRight width="16" height="16" /><span className="sr-only"> (opens in a new tab)</span></a></li>)}
       </ul></div>
-      <p className="container footer__small subtle">Bourse is being built for BNB Chain testnet. The prices, balances and addresses on this page are examples, and test tokens have no real value. Company logos belong to their owners, who are not connected with Bourse.</p>
+      <p className="container footer__small subtle">Bourse is being built for BNB Chain testnet, and the app is a preview that uses example data. The prices, balances and addresses on this page are examples, and test tokens have no real value. Company logos belong to their owners, who are not connected with Bourse.</p>
     </footer>
   );
 }

@@ -14,6 +14,8 @@ export const Lock = icon('M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3');
 export const Check = icon('m5 12.500 4.500 4.500L19 7.500');
 export const Alert = icon('M12 4 2.500 20h19zM12 10v4M12 17v.01');
 
+export const Close = icon('M6 6l12 12M18 6 6 18');
+
 export const MenuIcon = () => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16" /><path d="M4 16h16" /></svg>
 );
