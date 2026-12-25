@@ -10,6 +10,8 @@ export const markets = [
 ] as const satisfies readonly { symbol: string; name: string; yieldBps: number; mainnet?: Address; coingecko?: string }[];
 export type MarketSymbol = (typeof markets)[number]['symbol'];
 
+/** Test dividends in dollars for one share, with 6 decimals. The other two assets pay none, like the real ones. */
+export const DIVIDENDS: Partial<Record<MarketSymbol, bigint>> = { NVDAon: 250_000n, AAPLon: 260_000n };
 export const FUND_PRICE = 1_030_000n;
 /** How long a batch stays open, in seconds. */
 export const WINDOW = 180;
@@ -19,7 +21,7 @@ export type Entry = { contract: string; address: Address; args: (string | number
 export type Deployment = { chainId: number; startBlock: number; entries: Record<string, Entry> };
 
 export type Market = { symbol: MarketSymbol; stock: Address; asset: Address; buy: Address; sell: Address };
-export type Addresses = { usd: Address; cash: Address; registry: Address; board: Address; venue: Address; vault: Address; drip: Address; markets: Market[] };
+export type Addresses = { usd: Address; cash: Address; registry: Address; board: Address; venue: Address; vault: Address; drip: Address; history: Address; issuer: Address; markets: Market[] };
 
 /** The addresses in a complete deployment. It throws if one is missing, so a half-finished one is never used. */
 export function addressesOf(deployment: Deployment): Addresses {
@@ -29,7 +31,10 @@ export function addressesOf(deployment: Deployment): Addresses {
     return entry.address;
   };
   return {
-    usd: at('MockUSD'), cash: at('ConfidentialUSD'), registry: at('IdentityRegistry'), board: at('PriceBoard'), venue: at('OracleVenue'), vault: at('PlanVault'), drip: at('GasDrip'),
+    usd: at('MockUSD'), cash: at('ConfidentialUSD'), registry: at('IdentityRegistry'), board: at('PriceBoard'), venue: at('OracleVenue'), vault: at('PlanVault'), drip: at('GasDrip'), history: at('AccountHistory'), issuer: at('TestIssuer'),
     markets: markets.map(({ symbol }) => ({ symbol, stock: at(`${symbol}.stock`), asset: at(`${symbol}.asset`), buy: at(`${symbol}.buy`), sell: at(`${symbol}.sell`) })),
   };
+}
+export function isDeployed(deployment: Deployment): boolean {
+  try { addressesOf(deployment); return true; } catch { return false; }
 }

@@ -19,12 +19,16 @@ export type Fhe = {
 
 type Mutability = 'nonpayable' | 'payable';
 
-/** Checks a transaction by simulating it, sends it, and waits until it is in a block. A refusal throws the contract's own error. */
+/**
+ * Checks a transaction by simulating it, sends it, and waits until it is in a block. A refusal throws the contract's own
+ * error. `onSent` runs once the wallet has sent it.
+ */
 export async function send<const abi extends Abi, name extends ContractFunctionName<abi, Mutability>>(
-  { client, confirmations }: Chain, wallet: Wallet, call: ContractFunctionParameters<abi, Mutability, name> & { value?: bigint },
+  { client, confirmations }: Chain, wallet: Wallet, call: ContractFunctionParameters<abi, Mutability, name> & { value?: bigint }, onSent?: () => void,
 ): Promise<TransactionReceipt> {
   const { request } = await client.simulateContract({ ...call, account: wallet.account } as never);
   const hash = await wallet.writeContract(request as never);
+  onSent?.();
   return settled({ client, confirmations }, hash);
 }
 

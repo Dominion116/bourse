@@ -2,11 +2,11 @@
 pragma solidity ^0.8.27;
 
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
-import {euint64} from "@fhevm/solidity/lib/FHE.sol";
+import {FHE, euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {BatcherConfidential} from "@openzeppelin/confidential-contracts/finance/BatcherConfidential.sol";
-import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {AccountHistory} from "../access/AccountHistory.sol";
 import {IIdentityRegistry} from "../identity/IIdentityRegistry.sol";
 import {OracleVenue} from "../venue/OracleVenue.sol";
 
@@ -33,10 +33,11 @@ abstract contract BourseBatcher is ZamaMultiChainConfig, BatcherConfidential {
     IIdentityRegistry public immutable registry;
     /// @notice How long a batch stays open, counted from its first order.
     uint64 public immutable window;
+    AccountHistory private immutable _history;
 
     mapping(uint256 batchId => Info) private _info;
     mapping(uint256 batchId => mapping(address account => bool)) public hasJoined;
-    mapping(address account => uint256[]) private _batchesOf;
+    mapping(uint256 batchId => mapping(address account => bool)) private _paid;
 
     event BatchOpened(uint256 indexed batchId, uint64 closesAt);
     event BatchTraded(uint256 indexed batchId, uint64 total, uint256 output);
@@ -46,9 +47,10 @@ abstract contract BourseBatcher is ZamaMultiChainConfig, BatcherConfidential {
     error BatchNotReady(uint256 batchId, uint32 investors, uint64 closesAt);
     error OnlyCanceledBatch(uint256 batchId);
 
-    constructor(OracleVenue venue_, IIdentityRegistry registry_, uint64 window_) {
+    constructor(OracleVenue venue_, IIdentityRegistry registry_, AccountHistory history_, uint64 window_) {
         venue = venue_;
         registry = registry_;
+        _history = history_;
         window = window_;
         SafeERC20.forceApprove(IERC20(fromToken().underlying()), address(venue_), type(uint256).max);
     }
@@ -57,11 +59,6 @@ abstract contract BourseBatcher is ZamaMultiChainConfig, BatcherConfidential {
     /// has traded.
     function batchInfo(uint256 batchId) external view returns (Info memory) {
         return _info[batchId];
-    }
-
-    /// @notice The batches an account has joined, oldest first.
-    function batchesOf(address account) external view returns (uint256[] memory) {
-        return _batchesOf[account];
     }
 
     /// @dev The default of 6 decimals would price one dollar of a $341 share at 0.002930, and round away up to 0.03%
@@ -82,9 +79,16 @@ abstract contract BourseBatcher is ZamaMultiChainConfig, BatcherConfidential {
 
     /// @notice Returns the caller's deposit from a canceled batch. An open batch can't be left, because the change in
     /// its total could give away the amount.
-    function quit(uint256 batchId) public override returns (euint64) {
+    function quit(uint256 batchId) public override returns (euint64 returned) {
         require(batchState(batchId) == BatchState.Canceled, OnlyCanceledBatch(batchId));
-        return super.quit(batchId);
+        returned = super.quit(batchId);
+        _recordPayment(AccountHistory.Kind.TakeBack, batchId, msg.sender, returned);
+    }
+
+    /// @notice Sends an investor their part of a settled batch. Anyone can call it, and it always pays the investor.
+    function claim(uint256 batchId, address account) public override returns (euint64 sent) {
+        sent = super.claim(batchId, account);
+        _recordPayment(AccountHistory.Kind.Claim, batchId, account, sent);
     }
 
     /// @dev Works out who is joining. The base contract's receive function can't be overridden, so the transfer's
@@ -101,14 +105,28 @@ abstract contract BourseBatcher is ZamaMultiChainConfig, BatcherConfidential {
 
         if (!hasJoined[batchId][investor]) {
             hasJoined[batchId][investor] = true;
-            _batchesOf[investor].push(batchId);
             Info storage info = _info[batchId];
             if (info.investors++ == 0) {
                 info.closesAt = uint64(block.timestamp) + window;
                 emit BatchOpened(batchId, info.closesAt);
             }
         }
-        return super._join(investor, amount);
+        euint64 joined = super._join(investor, amount);
+        AccountHistory.Kind kind = investor == from ? AccountHistory.Kind.Join : AccountHistory.Kind.PlanJoin;
+        _record(kind, batchId, investor, joined);
+        return joined;
+    }
+
+    /// @dev Anyone can repeat a claim, and then it pays nothing. Only the first one goes into the history.
+    function _recordPayment(AccountHistory.Kind kind, uint256 batchId, address account, euint64 amount) private {
+        if (_paid[batchId][account]) return;
+        _paid[batchId][account] = true;
+        _record(kind, batchId, account, amount);
+    }
+
+    function _record(AccountHistory.Kind kind, uint256 batchId, address account, euint64 amount) private {
+        FHE.allowTransient(amount, address(_history));
+        _history.record(account, kind, batchId, amount);
     }
 
     /// @dev Who an order belongs to. It is the sender, unless a subclass knows better.

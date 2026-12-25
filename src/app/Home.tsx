@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Dialog } from '../components/Dialog';
 import { Lock } from '../components/icons';
 import { formatUsd, worth } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { cash as cashAsset } from '../lib/sample';
 import { AddMoney } from './AddMoney';
 import { HistoryChart } from './HistoryChart';
@@ -33,7 +33,7 @@ export function Home() {
       </>}
     >
       <Ready>{() => <Overview />}</Ready>
-      <p className="foot subtle">Prices are examples and do not update.</p>
+      <p className="foot subtle">{data.preview ? 'Prices are examples and do not update.' : 'These are testnet copies with no real value. Their prices follow the real tokens on BNB Chain.'}</p>
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add test dollars to your cash." actions={null}>
         {adding && <AddMoney onDone={(amount) => { setAdding(false); void refresh(); say(hidden ? 'Your test dollars are now in your cash.' : `${formatUsd(amount)} is now in your cash.`); }} />}
       </Dialog>
@@ -67,7 +67,7 @@ function Overview() {
             <Empty title="You do not own anything yet." action={<div className="empty__actions">
               <a className="btn btn--sm" href={href('invest')}>Choose something to buy</a>
               {data.loadExample && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={opening.busy} onClick={example}>Show an example portfolio</BusyButton>}
-            </div>}>Your first order appears here once it settles and you claim it. You can also fill this account with an example to see how it looks.</Empty>
+            </div>}>Your first order appears here once it settles and you claim it.{data.loadExample && ' You can also fill this account with an example to see how it looks.'}</Empty>
           )}
           {opening.error && <Problem>{opening.error}</Problem>}
         </section>

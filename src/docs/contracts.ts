@@ -18,6 +18,8 @@ export const contracts: Contract[] = [
   { name: 'OracleVenue', job: 'This trades a whole batch at the board price plus a public spread.', addresses: one('OracleVenue') },
   { name: 'BuyBatcher and SellBatcher', job: 'Each asset has one of each, and they collect orders into batches.', addresses: each('buy', 'sell') },
   { name: 'PlanVault', job: 'This keeps the encrypted budgets that plans spend from.', addresses: one('PlanVault') },
+  { name: 'AccountHistory', job: 'This keeps the encrypted history of each account, so a new device can show it too.', addresses: one('AccountHistory') },
+  { name: 'TestIssuer', job: 'This lets anyone announce a test dividend, so you can see one arrive.', addresses: one('TestIssuer') },
   { name: 'GasDrip', job: 'This gives a new investor a little tBNB for network fees.', addresses: one('GasDrip') },
 ];
 export const scan = (address: string) => `https://testnet.bscscan.com/address/${address}`;

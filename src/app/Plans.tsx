@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Dialog } from '../components/Dialog';
 import { formatUsd, parseUsd } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Every, Plan } from '../data/types';
 import { assets } from '../lib/sample';
 import { OpenOrders } from './Orders';
@@ -10,15 +10,18 @@ import { go, href } from './router';
 import { Money, findAsset, formatDay, useBooks, useStore } from './store';
 import { useTask } from './useTask';
 
-const EVERY: [Every, string][] = [['week', 'Every week'], ['fortnight', 'Every two weeks'], ['month', 'Every month']];
+const EVERY: [Every, string][] = [['week', 'Every week'], ['fortnight', 'Every two weeks'], ['month', data.preview ? 'Every month' : 'Every 30 days']];
 const often = (every: Every) => EVERY.find(([id]) => id === every)![1].toLowerCase();
 /** The last purchase can be a smaller one, so the count rounds up. */
 const runs = (budget: bigint, amount: bigint) => Number((budget + amount - 1n) / amount);
+/** Encryption is real work for this device, so the wait gets a reason. */
+const Encrypting = ({ busy }: { busy: boolean }) => (busy && !data.preview ? <p className="note" role="status">Your amounts are being encrypted on this device. This can take up to a minute.</p> : null);
 const times = (n: number) => (n === 0 ? 'no more purchases' : n === 1 ? 'one purchase' : `${n} purchases`);
 
 /** The address decides whether the form is open, so an asset page can link straight to it. */
 export function PlansPage({ symbol }: { symbol?: string }) {
   const { books } = useStore();
+  useEffect(() => data.prepare(), []);
   return (
     <Page tab="Plans" title="Invest on a schedule." lede="A plan buys the same amount again and again. The amount and the budget are encrypted, and people can only see when it runs." actions={!!books?.plans.length && <a className="btn" href={href('plans', 'new')}>Create a plan</a>}>
       <Ready>{() => <Plans symbol={symbol} />}</Ready>
@@ -89,6 +92,7 @@ function TopUp({ plan, onDone }: { plan: Plan; onDone: () => void }) {
     <form className="form" noValidate onSubmit={submit}>
       <Field ref={input} id="top-up" label="Amount in dollars" prefix="$" inputMode="decimal" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} error={invalid} help={`You have ${formatUsd(cash)} in cash. You can take back what the plan has not spent.`} />
       {task.error && <Problem>{task.error}</Problem>}
+      <Encrypting busy={task.busy} />
       <BusyButton busy={task.busy}>Add money to the plan</BusyButton>
     </form>
   );
@@ -129,6 +133,7 @@ function Create({ symbol }: { symbol: string }) {
       <Field id="plan-budget" label="Total budget in dollars" prefix="$" inputMode="decimal" autoComplete="off" value={form.budget} onChange={set('budget')} error={errors.budget} help={`It moves out of your cash now. You have ${formatUsd(cash)}.`} />
       {amount && budget && budget >= amount && <p className="note num">This covers {times(runs(budget, amount))}. The first one joins a batch right away, and the plan never spends more than its budget.</p>}
       {task.error && <Problem>{task.error}</Problem>}
+      <Encrypting busy={task.busy} />
       <BusyButton busy={task.busy}>Start this plan</BusyButton>
     </form>
   );

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { isoDay } from '../data/prices';
 import { assets } from '../lib/sample';
 import { Choices, Failed, Field, Page, Problem, Ready, Waiting } from './parts';
@@ -63,7 +63,7 @@ function Builder() {
             <div className="table-wrap" tabIndex={0} role="region" aria-label="Lines in this statement"><table className="table table--statement"><thead><tr>{HEADINGS.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{lines.map((l, i) => <tr key={i}>{l.map((c, j) => <td key={j} data-label={HEADINGS[j]} className="num">{c}</td>)}</tr>)}</tbody></table></div>
           )}
       </section>
-      <p className="subtle foot">These are testnet records with example prices, so please do not use them for a tax return.</p>
+      <p className="subtle foot">These are testnet records{data.preview && ' with example prices'}, so please do not use them for a tax return.</p>
     </div>
   );
 }

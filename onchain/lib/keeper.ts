@@ -72,8 +72,9 @@ export async function keep({ chain, keeper, fhe, addresses, prices, log }: Keepe
 }
 
 /** Decrypts the total of a closed batch and trades it. */
-export async function settleBatch(chain: Chain, wallet: Wallet, fhe: Fhe, address: Address, id: bigint) {
+export async function settleBatch(chain: Chain, wallet: Wallet, fhe: Pick<Fhe, 'decryptPublic'>, address: Address, id: bigint, onDecrypted?: () => void) {
   const abi = abis.BuyBatcher;
   const { value, proof } = await fhe.decryptPublic(await chain.client.readContract({ address, abi, functionName: 'unwrapRequestId', args: [id] }));
+  onDecrypted?.();
   await send(chain, wallet, { address, abi, functionName: 'dispatchBatchCallback', args: [id, value, proof] });
 }

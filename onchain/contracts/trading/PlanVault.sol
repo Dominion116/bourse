@@ -3,9 +3,10 @@ pragma solidity ^0.8.27;
 
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {FHE, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
-import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
+import {AccountHistory} from "../access/AccountHistory.sol";
+import {ConfidentialUSD} from "../assets/ConfidentialUSD.sol";
 
 /// @title Plans that invest a fixed amount on a schedule
 /// @notice The asset and the schedule are public. The amount and the budget are encrypted. An investor first makes this
@@ -30,7 +31,8 @@ contract PlanVault is ZamaMultiChainConfig, Ownable2Step {
         euint64 remaining;
     }
 
-    IERC7984 public immutable cash;
+    ConfidentialUSD public immutable cash;
+    AccountHistory private immutable _history;
     /// @notice Batchers that plans can buy through. One can be added but never removed or replaced.
     mapping(address batcher => bool) public isBatcher;
 
@@ -51,8 +53,9 @@ contract PlanVault is ZamaMultiChainConfig, Ownable2Step {
     error PlanIsPaused(uint256 planId);
     error PlanNotDue(uint256 planId, uint64 nextRun);
 
-    constructor(address owner_, IERC7984 cash_) Ownable(owner_) {
+    constructor(address owner_, ConfidentialUSD cash_) Ownable(owner_) {
         cash = cash_;
+        _history = cash_.history();
     }
 
     function addBatcher(address batcher) external onlyOwner {
@@ -102,6 +105,7 @@ contract PlanVault is ZamaMultiChainConfig, Ownable2Step {
         FHE.allowTransient(plan.remaining, address(cash));
         returned = cash.confidentialTransfer(msg.sender, plan.remaining);
         _setRemaining(plan, FHE.sub(plan.remaining, returned));
+        _record(AccountHistory.Kind.PlanReturn, planId, returned);
         emit PlanEnded(planId, returned);
     }
 
@@ -161,7 +165,13 @@ contract PlanVault is ZamaMultiChainConfig, Ownable2Step {
         euint64 received = cash.confidentialTransferFrom(msg.sender, address(this), amount);
         Plan storage plan = _plans[planId];
         _setRemaining(plan, FHE.add(plan.remaining, received));
+        _record(AccountHistory.Kind.PlanFund, planId, received);
         emit PlanFunded(planId, received);
+    }
+
+    function _record(AccountHistory.Kind kind, uint256 planId, euint64 amount) private {
+        FHE.allowTransient(amount, address(_history));
+        _history.record(msg.sender, kind, planId, amount);
     }
 
     function _setRemaining(Plan storage plan, euint64 remaining) private {

@@ -64,7 +64,7 @@ void describe('Buy and sell batches', () => {
     await t.order(bob, 10n * USD);
     await t.order(alice, 10n * USD); // Joining twice does not make two investors.
     assert.equal((await buy.read.batchInfo([1n])).investors, 2);
-    assert.deepEqual(await buy.read.batchesOf([at(alice)]), [1n]);
+    assert.equal(await buy.read.hasJoined([1n, at(alice)]), true);
     await viem.assertions.revertWithCustomErrorWithArgs(buy.write.dispatchBatch(), buy, 'BatchNotReady', [1n, 2, closesAt]);
     await networkHelpers.time.increaseTo(closesAt - 2n);
     await viem.assertions.revertWithCustomError(buy.write.dispatchBatch(), buy, 'BatchNotReady');

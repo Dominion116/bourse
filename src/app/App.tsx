@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { ActivityPage } from './Activity';
 import { AppHeader } from './AppHeader';
 import { AssetPage } from './AssetPage';
@@ -39,7 +39,8 @@ export function App() {
   const route = useRoute();
   const [privacy, setPrivacy] = useState(false);
   const showPrivacy = useCallback(() => setPrivacy(true), []);
-  const inside = !!account.session && account.onboarded;
+  // The contracts refuse trades once an identity check has run out, so it is renewed before anything else.
+  const inside = !!account.session && account.verified && account.onboarded;
   return (
     <>
       <a className="skip" href="#main">Skip to the main content</a>

@@ -1,5 +1,5 @@
 import { formatUsd } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { ClaimDividends } from './Home';
 import { AssetToken, BusyButton, Empty, Failed, Page, Problem, Ready, Waiting } from './parts';
 import { href } from './router';
@@ -20,9 +20,9 @@ function Income() {
   const declared = useLoad(() => data.getDividends(), []);
   const task = useTask();
   const paid = activity.filter((a) => a.kind === 'dividend');
-  const announce = () => void task.run(async () => { await data.declareExampleDividend!(); await refresh(); declared.reload(); });
-  const example = data.declareExampleDividend && <>
-    <BusyButton type="button" className="btn btn--secondary btn--sm" busy={task.busy} onClick={announce}>Announce an example dividend</BusyButton>
+  const announce = () => void task.run(async () => { await data.announceTestDividend(); await refresh(); declared.reload(); });
+  const example = <>
+    <BusyButton type="button" className="btn btn--secondary btn--sm" busy={task.busy} onClick={announce}>Announce {data.preview ? 'an example' : 'a test'} dividend</BusyButton>
     {task.error && <Problem>{task.error}</Problem>}
   </>;
   return (
@@ -34,13 +34,13 @@ function Income() {
             <ul className="rows">{dividends.bySymbol.map((d) => { const asset = findAsset(d.symbol)!; return <li key={d.symbol}><AssetToken asset={asset} /><div><p className="rows__name">{d.symbol}</p><p className="subtle">{asset.name}</p></div><p className="rows__value num"><Money of={d.owed} /></p></li>; })}</ul>
           ) : (
             <Empty title="You have nothing to claim right now." action={holdings.length ? example : <a className="btn btn--sm" href={href('invest')}>Choose something to buy</a>}>
-              {holdings.length ? 'NVIDIA and Apple shares earn a dividend each time one is announced. You can announce an example here to see how a claim works.' : 'Shares of NVIDIA and Apple pay a dividend to whoever holds them. You do not own any shares yet.'}
+              {holdings.length ? 'NVIDIA and Apple shares earn a dividend each time one is announced. ' + (data.preview ? 'You can announce an example here to see how a claim works.' : 'You can announce a test dividend here, which goes to everyone who holds the shares.') : 'Shares of NVIDIA and Apple pay a dividend to whoever holds them. You do not own any shares yet.'}
             </Empty>
           )}
         </section>
         <section className="card" aria-labelledby="declared-title">
           <h2 id="declared-title">What was announced</h2>
-          {declared.error ? <Failed action="Load the announcements again" onRetry={declared.reload}>{declared.error}</Failed> : !declared.value ? <Waiting>The announcements are loading.</Waiting> : !declared.value.length ? <p className="subtle card__note">No dividend has been announced since you opened this account.</p> : (
+          {declared.error ? <Failed action="Load the announcements again" onRetry={declared.reload}>{declared.error}</Failed> : !declared.value ? <Waiting>The announcements are loading.</Waiting> : !declared.value.length ? <p className="subtle card__note">{data.preview ? 'No dividend has been announced since you opened this account.' : 'No dividend has been announced yet.'}</p> : (
             <table className="table"><thead><tr><th scope="col">Token</th><th scope="col">Date</th><th scope="col">For each share</th></tr></thead><tbody>{declared.value.map((d, i) => <tr key={i}><th scope="row">{d.symbol}</th><td className="num">{formatDay(d.date)}</td><td className="num">{formatUsd(d.rate)}</td></tr>)}</tbody></table>
           )}
         </section>

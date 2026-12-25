@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Dialog } from '../components/Dialog';
 import { formatUnits, formatUsd, parseAmount, plain, toAmount, worth } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Batch, Order, OrderStep, SettleStep, Side } from '../data/types';
 import type { Asset } from '../lib/sample';
 import { BusyButton, Choices, Facts, Field, Problem, Steps, Warning } from './parts';
@@ -11,7 +11,7 @@ import { useTask } from './useTask';
 const { minInvestors, spread } = data.rules;
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five'];
 const people = (n: number) => `${NUMBER[n] ?? n} other ${n === 1 ? 'investor is' : 'investors are'}`;
-const ordering: [OrderStep, string][] = [['encrypting', 'Your amount is encrypted on this device.'], ['joining', 'Your order joins the batch.']];
+const ordering: [OrderStep, string][] = [['encrypting', `Your amount is encrypted on this device.${data.preview ? '' : ' This can take up to a minute.'}`], ['joining', 'Your order joins the batch.']];
 const settling: [SettleStep, string][] = [['closing', 'The batch closes to new orders.'], ['decrypting', 'Its total is decrypted, but no single order is.'], ['swapping', 'The whole batch is traded at one price.']];
 
 /** One sheet carries an order from the amount to the claim. Closing it never cancels anything. */
@@ -22,7 +22,7 @@ export function OrderSheet() {
   const order = sheet && 'orderId' in sheet ? books?.orders.find((o) => o.id === sheet.orderId) : undefined;
   const asset = sheet && findAsset('symbol' in sheet ? sheet.symbol : order?.symbol);
   const title = !asset ? '' : !order ? `${side === 'buy' ? 'Buy' : 'Sell'} ${asset.name}`
-    : order.state === 'waiting' ? 'Your order is in the batch.' : order.state === 'ready' ? 'Your order has settled.' : order.side === 'buy' ? `Your ${unitName(order.symbol)} have arrived.` : 'Your cash has arrived.';
+    : order.state === 'canceled' ? 'This batch was canceled.' : order.state === 'waiting' ? 'Your order is in the batch.' : order.state === 'ready' ? 'Your order has settled.' : order.side === 'buy' ? `Your ${unitName(order.symbol)} have arrived.` : 'Your cash has arrived.';
   const close = () => openSheet(null);
   return (
     <Dialog open={!!asset && !!books} onClose={close} title={title} actions={null}>
@@ -111,7 +111,7 @@ function BatchBox({ batch }: { batch: Batch | null }) {
     <div className="batch">
       <Seats filled={batch.investors} />
       <p>{people(others)} in this batch{batch.joined ? ', and so are you' : ''}.</p>
-      <p className="subtle num">It stays open for {clock(batch.closesAt - now)}.</p>
+      <p className="subtle num">{batch.closesAt === null ? `It stays open for ${clock(data.rules.windowMs)} from the first order.` : batch.closesAt > now ? `It stays open for ${clock(batch.closesAt - now)}.` : 'Its time is up, but you can join until somebody settles it.'}</p>
     </div>
   );
 }
@@ -119,7 +119,7 @@ function BatchBox({ batch }: { batch: Batch | null }) {
 const Seats = ({ filled }: { filled: number }) => <span className="seats" aria-hidden="true">{Array.from({ length: Math.max(minInvestors, Math.min(filled, 5)) }, (_, i) => <i key={i} data-on={i < filled} />)}</span>;
 
 function Progress({ order, asset, onClose }: { order: Order; asset: Asset; onClose: () => void }) {
-  const { refresh } = useStore();
+  const { refresh, say } = useStore();
   const readers = useReaders();
   const batch = useBatch(order.symbol, order.side, order.batchId);
   const now = useNow();
@@ -129,19 +129,27 @@ function Progress({ order, asset, onClose }: { order: Order; asset: Asset; onClo
   const put = buying ? formatUsd(order.amount) : `${formatUnits(order.amount)} ${unitName(order.symbol, order.amount)}`;
   const get = order.fill === undefined ? '' : buying ? `${formatUnits(order.fill)} ${unitName(order.symbol, order.fill)}` : formatUsd(order.fill);
   // Somebody else can settle the batch while this sheet is open.
-  const settledElsewhere = order.state === 'waiting' && !!batch?.settled && !task.busy;
+  const settledElsewhere = order.state === 'waiting' && (batch?.state === 'settled' || batch?.state === 'canceled') && !task.busy;
   useEffect(() => { if (settledElsewhere) void refresh(); }, [settledElsewhere, refresh]);
 
   if (step) return <Steps label="Settling the batch" steps={settling} at={step} />;
   const settle = () => void task.run(async () => { try { await data.settleBatch(order.batchId, setStep); await refresh(); } finally { setStep(null); } });
   const claim = () => void task.run(async () => { await data.claimOrder(order.id); await refresh(); });
 
+  if (order.state === 'canceled') return (
+    <div className="form">
+      <p>The batch could not trade within an hour, so nothing was {buying ? 'bought' : 'sold'}. Your {put} {!buying && order.amount !== 1_000_000n ? 'are' : 'is'} still yours, and you can take {!buying && order.amount !== 1_000_000n ? 'them' : 'it'} back now.</p>
+      {task.error && <Problem>{task.error}</Problem>}
+      <BusyButton type="button" busy={task.busy} onClick={() => void task.run(async () => { await data.claimOrder(order.id); await refresh(); say('It is back in your account.'); onClose(); })}>Take {!buying && order.amount !== 1_000_000n ? 'them' : 'it'} back</BusyButton>
+    </div>
+  );
   if (order.state === 'waiting') {
     if (!batch) return <div className="batch" aria-busy="true"><span className="skeleton" /></div>;
-    const open = now < batch.closesAt, ready = !open || batch.investors >= minInvestors, alone = batch.investors === 1;
+    // A batch that was closed but not traded yet can be finished by anyone, so it counts as ready.
+    const open = batch.state === 'open' && (batch.closesAt === null || now < batch.closesAt), ready = !open || batch.investors >= minInvestors, alone = batch.investors === 1;
     return (
       <div className="form">
-        <Facts rows={[[buying ? 'You put in' : 'You are selling', put], ['Investors in the batch', batch.investors], ['Time left', open ? clock(batch.closesAt - now) : 'The window has ended']]} />
+        <Facts rows={[[buying ? 'You put in' : 'You are selling', put], ['Investors in the batch', batch.investors], ['Time left', open && batch.closesAt !== null ? clock(batch.closesAt - now) : 'The window has ended']]} />
         <Seats filled={batch.investors} />
         <p>{!ready ? 'It can settle as soon as three investors have joined or the time runs out.' : open ? 'Enough investors have joined, so anyone can settle this batch now.' : 'Anyone can settle this batch now.'} You can also close this and come back, because Bourse settles waiting batches for you.</p>
         {alone && <Warning>You are still the only investor here. {open ? 'If nobody else joins, everyone will see the size of your order when it settles.' : 'Everyone will see the size of your order when it settles.'}</Warning>}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { encodeAbiParameters, type Address, type Hex } from 'viem';
 import { abis } from '../abi.ts';
 import { send, type Chain, type Fhe, type Wallet } from './chain.ts';
-import type { Addresses, MarketSymbol } from './deployment.ts';
+import { DIVIDENDS, type Addresses, type MarketSymbol } from './deployment.ts';
 import { settleBatch } from './keeper.ts';
 
 export type RoundOptions = {
@@ -15,7 +15,7 @@ export type RoundOptions = {
 const USD = 10n ** 6n;
 
 export async function runRound({ chain, fhe, addresses, owner, investors, accountant, symbol, attest, log }: RoundOptions) {
-  const { client } = chain, { usd, cash, registry, board, vault } = addresses;
+  const { client } = chain, { usd, cash, registry, board, vault, issuer } = addresses;
   const market = addresses.markets.find((m) => m.symbol === symbol)!;
   const [first] = investors, at = (w: Wallet) => w.account.address;
   const step = async (what: string, work: () => Promise<unknown>) => { const started = Date.now(); await work(); log(`${what} (${((Date.now() - started) / 1000).toFixed(1)}s)`); };
@@ -56,13 +56,9 @@ export async function runRound({ chain, fhe, addresses, owner, investors, accoun
   });
   await step('The accountant reads the same balance', async () => assert.equal(await sharesOf(first, accountant), bought));
 
-  const rate = 250_000n; // $0.25 a share
+  const rate = DIVIDENDS[symbol]!;
   await step('A dividend is declared and claimed', async () => {
-    const wrapped = await client.readContract({ address: market.asset, abi: abis.BourseAsset, functionName: 'inferredTotalSupply' });
-    const cost = (wrapped * rate) / USD + 1n;
-    await send(chain, owner, { address: usd, abi: abis.MockUSD, functionName: 'mint', args: [at(owner), cost] });
-    await send(chain, owner, { address: usd, abi: abis.MockUSD, functionName: 'approve', args: [market.asset, cost] });
-    await send(chain, owner, { address: market.asset, abi: abis.BourseAsset, functionName: 'declareDividend', args: [rate] });
+    await send(chain, first, { address: issuer, abi: abis.TestIssuer, functionName: 'announce', args: [market.asset] });
     const before = await cashOf(first);
     await send(chain, first, { address: market.asset, abi: abis.BourseAsset, functionName: 'claimDividends' });
     near((await cashOf(first)) - before, (bought * rate) / USD, 'dividend');
