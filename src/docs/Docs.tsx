@@ -1,13 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PrivacyTable } from '../app/PrivacyTable';
-import { Mark } from '../components/icons';
-import { Nav } from '../components/Nav';
-import { APP_URL, navItems } from '../landing/content';
+import { APP_URL } from '../landing/content';
+import { LongPage, type Section } from './LongPage';
 import { contracts, deployed, scan } from './contracts';
 
-const items = navItems.map((i) => (i.href.startsWith('#') ? { ...i, href: `/${i.href}` } : i));
-
-const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
+const SECTIONS: Section[] = [
   {
     id: 'start', title: 'What Bourse is', body: <>
       <p>Bourse is an app for investing in tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances and order sizes are encrypted with Zama’s FHEVM, which lets a contract do sums on numbers it cannot read.</p>
@@ -50,6 +46,7 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
         <li><strong>The network fee request gets your address.</strong> The contract that pays it out records the address publicly.</li>
         <li><strong>Privy handles email sign-in.</strong> It receives your email address and looks after the wallet it makes for you. If you connect your own wallet, Privy is not involved.</li>
       </ul>
+      <p>Our <a className="link docs__out" href="/privacy/">privacy policy</a> covers this in full.</p>
     </>,
   },
   {
@@ -97,36 +94,8 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
 ];
 
-export function Docs() {
-  const [active, setActive] = useState(SECTIONS[0].id);
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const seen = new Set<string>();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) seen.add(e.target.id); else seen.delete(e.target.id);
-      const first = SECTIONS.find((s) => seen.has(s.id));
-      if (first) setActive(first.id);
-    }, { rootMargin: '-15% 0px -55% 0px' });
-    root.current?.querySelectorAll('section').forEach((s) => io.observe(s));
-    // The page draws itself after the browser has already looked for the section in the address.
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    return () => io.disconnect();
-  }, []);
-  return (
-    <>
-      <a className="skip" href="#main">Skip to the main content</a>
-      <Nav items={items} accountHref={APP_URL} />
-      <main id="main" tabIndex={-1} className="container docs">
-        <header className="docs__head"><h1 className="display docs__title">How Bourse keeps your amounts to yourself.</h1><p>This explains what is encrypted, what is public, and where the limits are.</p></header>
-        <div className="docs__grid">
-          <nav className="docs__nav" aria-label="On this page"><ul>{SECTIONS.map((s) => <li key={s.id}><a href={`#${s.id}`} aria-current={active === s.id ? 'true' : undefined}>{s.title}</a></li>)}</ul></nav>
-          <div ref={root} className="docs__body">
-            {SECTIONS.map((s) => <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}><h2 id={`${s.id}-title`}>{s.title}</h2>{s.body}</section>)}
-            <a className="btn" href={APP_URL}>Open the app</a>
-          </div>
-        </div>
-      </main>
-      <footer className="container docs__foot"><Mark /><p className="subtle">{deployed ? 'Bourse runs on test money.' : 'Bourse runs on test money and example prices.'} Company names belong to their owners, who are not connected with Bourse.</p></footer>
-    </>
-  );
-}
+export const Docs = () => (
+  <LongPage title="How Bourse keeps your amounts to yourself." lede="This explains what is encrypted, what is public, and where the limits are." sections={SECTIONS}>
+    <a className="btn" href={APP_URL}>Open the app</a>
+  </LongPage>
+);
