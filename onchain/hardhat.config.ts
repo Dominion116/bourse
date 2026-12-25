@@ -1,0 +1,21 @@
+import fhevmPlugin from '@fhevm/hardhat-plugin-v3';
+import hardhatToolboxViemPlugin from '@nomicfoundation/hardhat-toolbox-viem';
+import { configVariable, defineConfig } from 'hardhat/config';
+
+const solc = { version: '0.8.27', settings: { evmVersion: 'cancun', optimizer: { enabled: true, runs: 200 } } } as const;
+
+export default defineConfig({
+  plugins: [hardhatToolboxViemPlugin, fhevmPlugin],
+  // Tests run on the same optimized bytecode that gets deployed.
+  solidity: { profiles: { default: solc, production: solc } },
+  networks: {
+    hardhatMainnet: { type: 'edr-simulated', chainType: 'l1' },
+    bscTestnet: {
+      type: 'http',
+      chainType: 'generic',
+      chainId: 97,
+      url: configVariable('BSC_TESTNET_RPC_URL'),
+      accounts: [configVariable('DEPLOYER_PRIVATE_KEY')],
+    },
+  },
+});
