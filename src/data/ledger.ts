@@ -1,4 +1,5 @@
-import type { Activity, Amount, Holding, Order, Plan } from './types';
+import { worth } from './amount';
+import type { Activity, Amount, HistoryPoint, Holding, Order, Plan } from './types';
 
 export type Balances = { cash: Amount; plans: Amount; holdings: Holding[] };
 type Now = { cash: Amount; holdings: Holding[]; plans: Plan[]; orders: Order[]; activity: Activity[] };
@@ -23,4 +24,14 @@ export function balancesAt({ cash, holdings, plans, orders, activity }: Now, tim
     else cash += o.amount;
   }
   return { cash, plans: budget, holdings: [...units].filter(([, u]) => u > 0n).map(([symbol, u]) => ({ symbol, units: u })) };
+}
+
+/** What the shares were worth at the end of each of the last 30 days, from the first day there were any. */
+export function worthByDay(now: Now, prices: Record<string, HistoryPoint[]>): HistoryPoint[] {
+  const priceOn = new Map(Object.entries(prices).map(([symbol, all]) => [symbol, new Map(all.map((p) => [p.date, p.value]))]));
+  const points = Object.values(prices)[0].slice(-30).map(({ date }) => ({
+    date, value: balancesAt(now, new Date(`${date}T23:59:59`).getTime()).holdings.reduce((sum, h) => sum + worth(h.units, priceOn.get(h.symbol)?.get(date) ?? 0n), 0n),
+  }));
+  const first = points.findIndex((p) => p.value > 0n);
+  return first < 0 ? [] : points.slice(first);
 }

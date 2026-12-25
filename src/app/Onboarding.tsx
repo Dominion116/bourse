@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { BatchScale, OrderCoin, Vault } from '../components/illustrations';
 import { Check } from '../components/icons';
 import { formatUsd } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Account, Amount } from '../data/types';
 import { AddMoney } from './AddMoney';
 import { countries } from './countries';
@@ -44,6 +44,17 @@ function SignIn() {
     if (ok) void task.run(() => data.confirmCode(email.trim(), code)); else input.current?.focus();
   };
 
+  const byWallet = <>
+    <BusyButton type="button" className={data.emailSignIn ? 'btn btn--secondary' : 'btn'} busy={wallet.busy} onClick={() => void wallet.run(() => data.connectWallet())}>{data.emailSignIn ? 'Use a wallet you already have' : 'Connect your wallet'}</BusyButton>
+    {wallet.error && <Problem>{wallet.error}</Problem>}
+  </>;
+  if (!data.emailSignIn) return (
+    <>
+      <Title focus="email">Open your account with a wallet.</Title>
+      <p>Bourse runs on BNB Chain’s test network. Your wallet will offer to add that network if it does not have it yet, and you do not need any tBNB.</p>
+      <div className="form">{byWallet}</div>
+    </>
+  );
   if (sent) return (
     <>
       <Title focus="code">Enter your six-digit code.</Title>
@@ -69,15 +80,14 @@ function SignIn() {
         <BusyButton busy={task.busy}>Continue with email</BusyButton>
       </form>
       <p className="or"><span>You can also bring your own.</span></p>
-      <BusyButton type="button" className="btn btn--secondary" busy={wallet.busy} onClick={() => void wallet.run(() => data.connectWallet())}>Use a wallet you already have</BusyButton>
-      {wallet.error && <Problem>{wallet.error}</Problem>}
+      {byWallet}
     </>
   );
 }
 
 const age = (iso: string) => { const b = new Date(`${iso}T00:00:00`), n = new Date(); return n.getFullYear() - b.getFullYear() - (n < new Date(n.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0); };
 
-function Identity() {
+function Identity({ renewing }: { renewing: boolean }) {
   const [form, setForm] = useState({ name: '', country: '', birthDate: '' });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
   const list = useMemo(countries, []);
@@ -101,19 +111,19 @@ function Identity() {
 
   return (
     <>
-      <Title focus="identity">Confirm who you are.</Title>
-      <p>Only verified people can hold stock tokens. {data.preview ? 'This check is a rehearsal that approves everyone, so please use made-up details.' : 'The approval is recorded onchain, and your details are not.'}</p>
+      <Title focus="identity">{renewing ? 'Confirm who you are again.' : 'Confirm who you are.'}</Title>
+      <p>{renewing ? 'Your last check is no longer valid, and only verified people can hold stock tokens. Your balances are safe in the meantime.' : 'Only verified people can hold stock tokens.'} This check is a rehearsal that approves every adult, so please use made-up details.{!data.preview && ' Only the approval is recorded onchain.'}</p>
       <form ref={root} className="form" noValidate onSubmit={submit}>
-        <Field id="name" label="Full name" autoComplete={data.preview ? 'off' : 'name'} value={form.name} onChange={set('name')} error={errors.name} />
+        <Field id="name" label="Full name" autoComplete="off" value={form.name} onChange={set('name')} error={errors.name} />
         <div className="field">
           <label htmlFor="country">Country where you live</label>
-          <select id="country" value={form.country} onChange={set('country')} autoComplete={data.preview ? 'off' : 'country'} aria-invalid={!!errors.country} aria-describedby={errors.country && 'country-help'}>
+          <select id="country" value={form.country} onChange={set('country')} autoComplete="off" aria-invalid={!!errors.country} aria-describedby={errors.country && 'country-help'}>
             <option value="">Choose a country</option>
             {list.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
           </select>
           {errors.country && <p id="country-help" className="field__help field__help--error">{errors.country}</p>}
         </div>
-        <Field id="birthDate" label="Date of birth" type="date" autoComplete={data.preview ? 'off' : 'bday'} max={new Date().toISOString().slice(0, 10)} value={form.birthDate} onChange={set('birthDate')} error={errors.birthDate} help={data.preview ? 'These details are dropped after the check and never saved.' : undefined} />
+        <Field id="birthDate" label="Date of birth" type="date" autoComplete="off" max={new Date().toISOString().slice(0, 10)} value={form.birthDate} onChange={set('birthDate')} error={errors.birthDate} help={data.preview ? 'These details are dropped after the check and never saved.' : 'Your name stays in this browser. The country and date are checked and then dropped.'} />
         {task.error && <Problem>{task.error}</Problem>}
         <BusyButton busy={task.busy}>Verify my identity</BusyButton>
       </form>
@@ -158,7 +168,7 @@ export function Onboarding({ account }: { account: Account }) {
         <ol className="steps" aria-label="Opening your account">
           {STEPS.map((s, i) => <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'} aria-current={i === step ? 'step' : undefined}><span>{s}</span>{i < step && <span className="sr-only"> is done.</span>}</li>)}
         </ol>
-        <div className="onboard__body">{step === 0 ? <SignIn /> : step === 1 ? <Identity /> : <Money />}</div>
+        <div className="onboard__body">{step === 0 ? <SignIn /> : step === 1 ? <Identity renewing={account.onboarded} /> : <Money />}</div>
       </div>
       <aside className="onboard__side" aria-label="About this step">
         <div className="onboard__picture" key={step}>{SIDES[step].picture}</div>

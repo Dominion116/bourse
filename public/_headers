@@ -1,0 +1,5 @@
+# Lets the app encrypt with several threads, and still show the frame that Privy's sign-in needs.
+/app/*
+  Document-Isolation-Policy: isolate-and-credentialless
+/assets/*
+  Document-Isolation-Policy: isolate-and-credentialless

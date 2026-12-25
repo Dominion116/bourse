@@ -1,16 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Check } from '../components/icons';
 import { formatUsd, parseUsd, toNumber } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Amount, FundingStep } from '../data/types';
 import { BusyButton, Field, Problem } from './parts';
 import { useTask } from './useTask';
 
 const PRESETS = [250, 500, 1000];
 const STEPS: [FundingStep, string][] = [
+  ['gas', 'A little tBNB arrives to cover network fees.'],
   ['sending', 'Test dollars are sent to your account.'],
   ['encrypting', 'Your new balance is encrypted.'],
-  ['gas', 'A little tBNB arrives to cover network fees.'],
 ];
 
 export function AddMoney({ onDone, onBusy }: { onDone: (amount: Amount) => void; onBusy?: (busy: boolean) => void }) {

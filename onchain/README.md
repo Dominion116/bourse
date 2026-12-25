@@ -13,6 +13,8 @@ These are the contracts behind Bourse. They run on BNB Chain with Zama's FHEVM.
 | `venue/OracleVenue` | Trades test dollars for stock at the board price plus a public spread. |
 | `trading/BuyBatcher`, `trading/SellBatcher` | Collect encrypted orders for one asset and trade them together, so that only the total is public. |
 | `trading/PlanVault` | Holds the encrypted budgets of plans, and places their orders on schedule. |
+| `access/AccountHistory` | The encrypted history of each account: money added, orders, claims, plans and dividends. The app reads it instead of events. |
+| `access/TestIssuer` | Owns the four assets on testnet. Anyone can announce a set dividend, once every five minutes per asset. |
 | `access/GasDrip` | Gives a new investor a little tBNB, once a day at most. |
 | `checks/FHECounter` | A small counter that proves encryption works on a chain. |
 
@@ -24,7 +26,7 @@ The repository opens in a GitHub Codespace with everything installed.
 cd onchain
 npm ci
 npm run compile       # also generates the types that the type-check needs
-npm test              # prints the HCU of each step
+npm test              # prints the HCU of each step, and runs the app's data layer against the contracts
 npm run coverage
 npm run typecheck
 npm run check:relayer # BSC testnet without a funded key: encryption, a permit and deployment costs
@@ -78,6 +80,7 @@ If a closed batch can't trade within an hour, it is canceled and `quit` returns 
 - **OpenZeppelin:** its confidential contracts 0.5.3 ask for `@fhevm/solidity` 0.11.1, which does not support BNB Chain. An `overrides` entry in `package.json` moves them to 0.14.9.
 - **Ethereum connection:** Zama publishes its encryption key on Ethereum only. On BNB Chain, the SDK needs an Ethereum connection too (Sepolia for testnet) to verify that key.
 - **Hardhat plugin:** version 0.14.2 encrypts and decrypts on development networks only, so the testnet scripts use Zama's SDK directly.
+- **History:** public BSC testnet nodes only serve about a day of events, so the contracts write each account's history to `AccountHistory`. Amounts stay encrypted there. An accountant can read what is written while the account is shared with them.
 - **Small batches:** a lone investor's order is public once it settles, because it is the whole total. The three-investor rule only shortens the wait. An order can be for zero, so three investors don't prove that an amount is hidden.
 - **Dividends and orders:** a buyer earns dividends from the moment their batch settles, even before they claim. A seller stops earning when their order joins a batch.
 - **Expired identity checks:** a holder whose check has expired can't move shares, not even to sell them, until they renew it.

@@ -6,7 +6,7 @@ import { AssetToken } from './parts';
 import { href } from './router';
 import { Money, Units, findAsset } from './store';
 
-export function Change({ value }: { value: number }) { return <span className={value < 0 ? 'down' : 'up'}>{percent(value)}<span className="sr-only"> today</span></span>; }
+export function Change({ value }: { value: number | null }) { return value === null ? <span className="subtle">The change is not known</span> : <span className={value < 0 ? 'down' : 'up'}>{percent(value)}<span className="sr-only"> today</span></span>; }
 
 /** Holdings at public prices. An accountant's view uses the same rows without the links. */
 export function Holdings({ holdings, quotes, linked }: { holdings: Holding[]; quotes: Record<string, Quote>; linked?: boolean }) {

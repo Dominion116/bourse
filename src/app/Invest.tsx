@@ -1,5 +1,5 @@
 import { formatUsd, toNumber } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { assets, linePath } from '../lib/sample';
 import { Change, Row } from './Holdings';
 import { AssetToken, Failed, Page, Waiting } from './parts';
@@ -25,7 +25,7 @@ export function InvestPage() {
           ))}</ul>
         </section>
       )}
-      <p className="foot subtle">These are testnet copies of tokens that follow US stocks and Treasury bills. They have no real value, and the prices are examples.</p>
+      <p className="foot subtle">These are testnet copies of tokens that follow US stocks and Treasury bills. They have no real value{data.preview ? ', and the prices are examples' : '. The prices come from the real tokens on BNB Chain'}.</p>
     </Page>
   );
 }

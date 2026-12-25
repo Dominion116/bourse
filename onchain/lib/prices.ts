@@ -41,3 +41,24 @@ export async function fetchPrices(warn: (text: string) => void): Promise<Prices>
   const [first, second] = await Promise.all([defillama, coingecko].map((source) => source().catch((error: Error) => { warn(`A price source failed: ${error.message}.`); return {}; })));
   return combine(first, second, warn);
 }
+
+/* ---------- Past prices, for the charts ---------- */
+export type DailyPrices = Partial<Record<MarketSymbol, [time: number, dollars: number][]>>;
+const DAYS = 90;
+const tidy = (points: [number, number][]) => points.filter(([time, price]) => time > 0 && price > 0).map(([time, price]): [number, number] => [time, Number(price.toPrecision(8))]);
+
+async function pastFromDefillama(): Promise<DailyPrices> {
+  const start = Math.floor(Date.now() / 1000) - DAYS * 86_400;
+  const { coins } = await json(`https://coins.llama.fi/chart/${listed.map((m) => `bsc:${m.mainnet}`).join(',')}?start=${start}&span=${DAYS + 1}&period=1d`);
+  return Object.fromEntries(listed.flatMap((m) => { const past = tidy((coins?.[`bsc:${m.mainnet}`]?.prices ?? []).map((p: { timestamp: number; price: number }) => [p.timestamp * 1000, p.price])); return past.length ? [[m.symbol, past]] : []; }));
+}
+async function pastFromCoingecko(m: (typeof listed)[number]) {
+  return tidy(((await json(`https://api.coingecko.com/api/v3/coins/${m.coingecko}/market_chart?vs_currency=usd&days=${DAYS}&interval=daily`)).prices ?? []) as [number, number][]);
+}
+
+/** One price a day for each stock, oldest first. A stock that neither source knows is left out. */
+export async function fetchDailyPrices(): Promise<DailyPrices> {
+  const past = await pastFromDefillama().catch((): DailyPrices => ({}));
+  await Promise.all(listed.filter((m) => !past[m.symbol]).map(async (m) => { const found = await pastFromCoingecko(m).catch(() => []); if (found.length) past[m.symbol] = found; }));
+  return past;
+}

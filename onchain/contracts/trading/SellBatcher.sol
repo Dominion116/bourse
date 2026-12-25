@@ -2,8 +2,8 @@
 pragma solidity ^0.8.27;
 
 import {BatcherConfidential} from "@openzeppelin/confidential-contracts/finance/BatcherConfidential.sol";
-import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
 import {BourseAsset} from "../assets/BourseAsset.sol";
+import {ConfidentialUSD} from "../assets/ConfidentialUSD.sol";
 import {MockStock} from "../assets/MockStock.sol";
 import {OracleVenue} from "../venue/OracleVenue.sol";
 import {BourseBatcher} from "./BourseBatcher.sol";
@@ -13,10 +13,10 @@ import {BourseBatcher} from "./BourseBatcher.sol";
 contract SellBatcher is BourseBatcher {
     constructor(
         BourseAsset asset,
-        IERC7984ERC20Wrapper cash,
+        ConfidentialUSD cash,
         OracleVenue venue_,
         uint64 window_
-    ) BatcherConfidential(asset, cash) BourseBatcher(venue_, asset.registry(), window_) {}
+    ) BatcherConfidential(asset, cash) BourseBatcher(venue_, asset.registry(), cash.history(), window_) {}
 
     function routeDescription() public pure override returns (string memory) {
         return "Sells the stock token for test dollars at the board price minus the spread.";

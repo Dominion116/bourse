@@ -1,10 +1,10 @@
 import { assets } from '../lib/sample';
 import { ONE, formatUsd, toAmount, worth } from './amount';
-import { balancesAt } from './ledger';
+import { worthByDay } from './ledger';
 import { buildExample, exampleClients } from './example';
 import { DAY, isoDay, priceHistory } from './prices';
 import {
-  DataError, type Account, type Activity, type Amount, type Batch, type BourseData, type Client, type Dividend, type Every, type FundingStep, type HistoryPoint, type Holding,
+  DataError, type Account, type Activity, type Amount, type Batch, type BourseData, type Client, type Dividend, type Every, type FundingStep, type Holding,
   type NewPlan, type Order, type OrderStep, type Plan, type Portfolio, type PublicRecord, type Quote, type Session, type SettleStep, type Side,
 } from './types';
 
@@ -71,6 +71,9 @@ class PreviewData implements BourseData {
   readonly preview = true;
   readonly fundingLimit = toAmount(1000);
   readonly rules = { minInvestors: 3, windowMs: 180_000, spread: 0.001 };
+  readonly emailSignIn = true;
+  readonly pollEvery = 1000;
+  prepare() { /* Nothing is encrypted here. */ }
   private saved = load();
   private snapshot = this.read();
   private listeners = new Set<() => void>();
@@ -122,10 +125,10 @@ class PreviewData implements BourseData {
   }
   async addMoney(amount: Amount, onStep: (s: FundingStep) => void) {
     if (amount > this.fundingLimit) throw new DataError('That is more than one request can add.');
+    onStep('gas'); await wait(600);
     onStep('sending'); await wait(800);
     maybeFail('money', 'The test dollars did not arrive, and nothing was added. You can try again now.');
     onStep('encrypting'); await wait(900);
-    onStep('gas'); await wait(600);
     this.save({ cash: this.saved.cash + amount, activity: [this.log({ kind: 'deposit', cash: amount }), ...this.saved.activity] });
   }
   async finishOnboarding() { this.save({ onboarded: true }); }
@@ -141,15 +144,7 @@ class PreviewData implements BourseData {
     this.catchUp();
     const { cash, holdings, due, activity } = this.saved;
     const received = activity.reduce((sum, a) => (a.kind === 'dividend' ? sum + a.cash : sum), 0n);
-    return { cash, holdings, dividends: { owed: due.reduce((sum, d) => sum + d.owed, 0n), received, bySymbol: due }, history: this.history() };
-  }
-  private history(): HistoryPoint[] {
-    const prices = new Map(assets.map((a) => [a.symbol, new Map(priceHistory(a.symbol).map((p) => [p.date, p.value]))]));
-    const points = priceHistory(assets[0].symbol).slice(-30).map(({ date }) => ({
-      date, value: balancesAt(this.saved, new Date(`${date}T23:59:59`).getTime()).holdings.reduce((sum, h) => sum + worth(h.units, prices.get(h.symbol)!.get(date)!), 0n),
-    }));
-    const first = points.findIndex((p) => p.value > 0n);
-    return first < 0 ? [] : points.slice(first);
+    return { cash, holdings, dividends: { owed: due.reduce((sum, d) => sum + d.owed, 0n), received, bySymbol: due }, history: worthByDay(this.saved, Object.fromEntries(assets.map((a) => [a.symbol, priceHistory(a.symbol)]))) };
   }
 
   /* ---------- Batches and orders ---------- */
@@ -158,12 +153,12 @@ class PreviewData implements BourseData {
     const base = this.saved.starts[key] ?? Math.floor(seeded(key)() * w);
     return base + Math.floor((time - base) / w) * w;
   }
-  private batch(id: string, time = Date.now()): Batch {
+  private batch(id: string, time = Date.now()): Batch & { closesAt: number } {
     const [symbol, side, start] = id.split('|') as [string, Side, string];
     const closesAt = Number(start) + this.rules.windowMs;
     const joined = this.saved.orders.some((o) => o.batchId === id);
     const settled = this.saved.settled[id];
-    return { id, symbol, side, joined, closesAt, settled: !!settled, investors: settled?.investors ?? this.others(id, time).length + (joined ? 1 : 0), total: settled?.total };
+    return { id, symbol, side, joined, closesAt, state: settled ? 'settled' : 'open', investors: settled?.investors ?? this.others(id, time).length + (joined ? 1 : 0), total: settled?.total };
   }
   /** The other investors who have joined a batch by a given moment, and what each one put in. */
   private others(id: string, time: number): Amount[] {
@@ -223,12 +218,12 @@ class PreviewData implements BourseData {
   }
   async settleBatch(id: string, onStep: (s: SettleStep) => void) {
     const before = this.batch(id);
-    if (!before.settled && before.investors < this.rules.minInvestors && Date.now() < before.closesAt) throw new DataError('This batch needs three investors or the end of its window before it can settle.');
+    if (before.state === 'open' && before.investors < this.rules.minInvestors && Date.now() < before.closesAt) throw new DataError('This batch needs three investors or the end of its window before it can settle.');
     onStep('closing'); await wait(900);
     maybeFail('settle', 'The batch did not settle this time. Your order is safe inside it, and you can try again now.');
     onStep('decrypting'); await wait(1300);
     onStep('swapping'); await wait(900);
-    if (this.batch(id).settled) return; // The keeper got there first.
+    if (this.batch(id).state === 'settled') return; // The keeper got there first.
     const now = Date.now();
     this.settle(id, now);
     if (now < before.closesAt) this.save({ starts: { ...this.saved.starts, [`${before.symbol}|${before.side}`]: now } });
@@ -354,7 +349,7 @@ class PreviewData implements BourseData {
     });
   }
   async loadExampleClients() { this.save({ clients: exampleClients.map(({ address, days }) => ({ address, since: Date.now() - days * DAY })) }); }
-  async declareExampleDividend() {
+  async announceTestDividend() {
     const now = Date.now();
     const paying = this.saved.holdings.flatMap((h) => { const rate = assets.find((a) => a.symbol === h.symbol)?.dividend; return rate ? [{ symbol: h.symbol, units: h.units, rate: toAmount(rate) }] : []; });
     if (!paying.length) throw new DataError('Only NVIDIA and Apple pay a dividend here, so buy one of them first.');
@@ -364,4 +359,4 @@ class PreviewData implements BourseData {
   }
 }
 
-export const data: BourseData = new PreviewData();
+export const createPreview = (): BourseData => new PreviewData();

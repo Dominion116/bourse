@@ -1,57 +1,25 @@
 /** Runs the real deploy, keeper, server and round code against the mock, so that testnet only adds the network. */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import hre, { network } from 'hardhat';
-import { encodeAbiParameters, parseEther, type Abi, type Hex } from 'viem';
+import { encodeAbiParameters, parseEther } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { abis } from '../abi.ts';
-import { reasonOf, send, type Chain, type Fhe, type Wallet } from '../lib/chain.ts';
-import { deployBourse, type DeployOptions } from '../lib/deploy.ts';
+import { reasonOf, send } from '../lib/chain.ts';
+import { deployBourse } from '../lib/deploy.ts';
 import { addressesOf, type Deployment } from '../lib/deployment.ts';
 import { keep } from '../lib/keeper.ts';
 import { combine, type Prices } from '../lib/prices.ts';
 import { runRound } from '../lib/round.ts';
 import { ageOn, attest, giveGas } from '../lib/server.ts';
+import { live, PRICES, quiet } from './live.ts';
 import { DAY, USD, WINDOW } from './setup.js';
-
-const PRICES: Prices = { NVDAon: 141_093_613n, AAPLon: 346_574_243n, TSLAon: 392_545_000n };
-const quiet = () => {};
-
-async function live() {
-  const { viem, fhevm, networkHelpers } = await network.create();
-  const [owner, keeper, gas, a, b, c, accountant] = await viem.getWalletClients() as unknown as Wallet[];
-  const client = await viem.getPublicClient() as unknown as Chain['client'];
-  const chain: Chain = { client, confirmations: 1 };
-  const fhe: Fhe = {
-    async encrypt(values, contractAddress, userAddress) {
-      const { encryptedValues, inputProof } = await fhevm.client.encryptValues({ values: values.map((value) => ({ type: 'uint64', value })), contractAddress, userAddress });
-      return { handles: encryptedValues as readonly string[] as Hex[], proof: inputProof };
-    },
-    decrypt: async (handle, contractAddress, user) => (BigInt(handle) === 0n ? 0n : fhevm.helpers.decryptUint64({ euint64: handle, contractAddress, userAddress: user.account.address })),
-    async decryptPublic(handle) { const r = await fhevm.helpers.decryptPublicUint64WithSignatures({ euint64: handle }); return { value: r.clearValue, proof: r.checkSignaturesArgs.decryptionProof }; },
-  };
-  const attester = privateKeyToAccount(generatePrivateKey());
-  const deployment: Deployment = { chainId: 31337, startBlock: 0, entries: {} };
-  const options: DeployOptions = {
-    chain, owner, prices: PRICES, deployment, save: quiet, log: quiet, roles: { keeper: keeper.account.address, attester: attester.address, gas: gas.account.address },
-    artifact: async (name) => { const { abi, bytecode } = await hre.artifacts.readArtifact(name); return { abi: abi as Abi, bytecode: bytecode as Hex }; },
-    funding: { drip: parseEther('0.01'), keeper: parseEther('0.005'), gas: parseEther('0.002') },
-  };
-  const now = async () => new Date(Number((await client.getBlock()).timestamp) * 1000);
-  const statement = async (address: string, registry: Hex) => {
-    const { status, body } = await attest({ address, country: 'NG', birthDate: '1990-01-01' }, { attester, registry, chainId: 31337, now: await now() });
-    assert.equal(status, 200);
-    return { expiry: BigInt(body.expiry as string), signature: body.signature as Hex };
-  };
-  return { viem, networkHelpers, client, chain, fhe, options, deployment, owner, keeper, gas, a, b, c, accountant, attester, statement, now };
-}
 
 void describe('Deploying and running Bourse', () => {
   void it('deploys everything, then changes nothing when it runs again', async () => {
     const t = await live();
     let saved = 0;
     const addresses = await deployBourse({ ...t.options, save: () => { saved++; } });
-    assert.equal(saved, 7 + 4 * 4);
+    assert.equal(saved, 9 + 4 * 4);
     assert.equal(addresses.markets.length, 4);
     assert.ok(t.deployment.startBlock > 0);
     const block = await t.client.getBlockNumber();

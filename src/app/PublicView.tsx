@@ -1,5 +1,5 @@
 import { worth } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import { cash as cashAsset } from '../lib/sample';
 import { unfinished } from './Orders';
 import { AssetToken, Failed, Page, Ready, Waiting } from './parts';
@@ -56,7 +56,7 @@ function Compare() {
         ) : <p className="subtle card__note">Your address has not done anything yet, so there is nothing to see.</p>}
         {record.value.events.length > events.length && <button type="button" className="btn btn--secondary btn--sm card__note" onClick={() => setWhole(true)}>Show all {record.value.events.length} events</button>}
       </section>
-      <p className="subtle foot">Adding money is the one time an amount is public, because it happens before the money is encrypted.{data.preview && ' This record is an example, so you will not find this address on BscScan.'}</p>
+      <p className="subtle foot">Adding money is the one time an amount is public, because it happens before the money is encrypted.{data.preview ? ' This record is an example, so you will not find this address on BscScan.' : record.value.link && <> You can compare this with <a href={record.value.link} target="_blank" rel="noreferrer">what BscScan shows</a>.</>}</p>
     </div>
   );
 }

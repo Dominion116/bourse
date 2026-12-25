@@ -1,6 +1,5 @@
 /**
- * The one interface every screen talks to. The preview fills it with example data.
- * The chain version (Privy, Zama SDK, viem) will implement the same methods.
+ * The one interface every screen talks to. `preview.ts` fills it with example data, and `chain/` with BNB Chain.
  *
  * Methods that start with `decrypt` read encrypted values, which only the signed-in address can do.
  * Methods that start with `get` read what anybody could read.
@@ -23,9 +22,9 @@ export type Portfolio = {
   history: HistoryPoint[];
 };
 /** Prices are public, so they are read separately from the encrypted portfolio. */
-export type Quote = { price: Amount; change: number };
+export type Quote = { price: Amount; /** In percent since yesterday. It is null if yesterday's price is not known. */ change: number | null; updatedAt?: number };
 
-export type FundingStep = 'sending' | 'encrypting' | 'gas';
+export type FundingStep = 'gas' | 'sending' | 'encrypting';
 
 export type Side = 'buy' | 'sell';
 /** Everything about a batch is public except what each investor put in. */
@@ -33,7 +32,10 @@ export type Batch = {
   id: string; symbol: string; side: Side;
   /** How many investors are in it. This includes you if `joined` is true. */
   investors: number; joined: boolean;
-  closesAt: number; settled: boolean;
+  /** A batch can open with nobody in it. Its time starts with the first order, and is null until then. */
+  closesAt: number | null;
+  /** A canceled batch could not trade, so everyone can take back what they put in. */
+  state: 'open' | 'settling' | 'settled' | 'canceled';
   /** What the whole batch came to, in dollars for a buy and in units for a sale. It is only known after settlement. */
   total?: Amount;
 };
@@ -42,8 +44,8 @@ export type Order = {
   /** Dollars for a buy, units for a sale. */
   amount: Amount;
   placedAt: number;
-  /** A waiting order sits in an open batch. A ready order has settled and can be claimed. */
-  state: 'waiting' | 'ready' | 'claimed';
+  /** A waiting order sits in an open batch. A ready order has settled and can be claimed. A canceled one can be taken back. */
+  state: 'waiting' | 'ready' | 'canceled' | 'claimed';
   /** Units for a buy, dollars for a sale. It is only known after settlement. */
   fill?: Amount;
   price?: Amount;
@@ -64,13 +66,17 @@ export type NewPlan = { symbol: string; every: Every; amount: Amount; budget: Am
 /** The rate of a dividend is public. What each investor is owed is not. */
 export type Dividend = { symbol: string; rate: Amount; date: number };
 
-export type Client = { address: string; since: number };
+/** `partial` means that sharing or unsharing stopped halfway, so only some balances can be read. */
+export type Client = { address: string; since: number; partial?: boolean };
+/** `received` only counts dividends paid since they started to share. */
 export type ClientBooks = { cash: Amount; holdings: Holding[]; owed: Amount; received: Amount };
 
 /** What a block explorer shows for the signed-in address. */
 export type PublicRecord = {
   balances: { symbol: string; handle: string }[];
   events: { id: string; date: number; what: string; handle?: string }[];
+  /** Where anybody can look the address up. */
+  link?: string;
 };
 
 export interface BourseData {
@@ -79,6 +85,12 @@ export interface BourseData {
   /** The most test money one request can add. */
   readonly fundingLimit: Amount;
   readonly rules: TradingRules;
+  /** Whether people can sign in with an email address. */
+  readonly emailSignIn: boolean;
+  /** How often to look at an open batch, in milliseconds. */
+  readonly pollEvery: number;
+  /** Gets encryption ready in the background, so that the first order does not have to wait for it. */
+  prepare(): void;
 
   getAccount(): Account;
   subscribe(onChange: () => void): () => void;
@@ -102,6 +114,7 @@ export interface BourseData {
   /** Joins the batch the investor was shown. It fails, and sends nothing, if that batch has already closed. */
   placeOrder(order: { symbol: string; side: Side; amount: Amount; batchId: string }, onStep: (step: OrderStep) => void): Promise<Order>;
   settleBatch(batchId: string, onStep: (step: SettleStep) => void): Promise<void>;
+  /** Collects what a settled order bought or sold for, or takes back the deposit of a canceled one. */
   claimOrder(orderId: string): Promise<Order>;
 
   /** Every finished event, newest first. */
@@ -126,10 +139,12 @@ export interface BourseData {
 
   getPublicRecord(): Promise<PublicRecord>;
 
+  /** Announces a dividend for the shares this account holds. A real issuer would do it, so this is only for trying things out. */
+  announceTestDividend(): Promise<void>;
+
   /** Only the preview has these. They fill empty screens so that people can see full ones. */
   loadExample?(): Promise<void>;
   loadExampleClients?(): Promise<void>;
-  declareExampleDividend?(): Promise<void>;
 }
 
 /** An error whose message can be shown to the reader as it is. */

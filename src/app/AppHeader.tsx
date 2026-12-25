@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Mark, MenuIcon, Person } from '../components/icons';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Session } from '../data/types';
 import { NAV, NavLink } from './Shell';
 import { shortAddress } from './store';

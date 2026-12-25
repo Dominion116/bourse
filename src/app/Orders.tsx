@@ -1,6 +1,6 @@
 import type { Order } from '../data/types';
 import { AssetToken } from './parts';
-import { Money, clock, findAsset, orderWorth, useBatch, useBooks, useNow, useStore } from './store';
+import { Money, batchLine, findAsset, orderWorth, useBatch, useBooks, useNow, useStore } from './store';
 
 export const unfinished = (orders: Order[]) => orders.filter((o) => o.state !== 'claimed');
 
@@ -10,16 +10,15 @@ function Row({ order }: { order: Order }) {
   const batch = useBatch(order.symbol, order.side, order.batchId);
   const now = useNow();
   const asset = findAsset(order.symbol)!;
-  const left = batch ? batch.closesAt - now : 0;
   return (
     <li>
       <AssetToken asset={asset} />
       <div>
         <p className="rows__name">{order.side === 'buy' ? 'Buying' : 'Selling'} {order.symbol}</p>
-        <p className="subtle num">{order.state === 'ready' ? 'It has settled and is ready to claim.' : left > 0 ? `The batch is open for ${clock(left)}.` : 'The batch is ready to settle.'}{order.planId && ' It came from your plan.'}</p>
+        <p className="subtle num">{order.state === 'ready' ? 'It has settled and is ready to claim.' : order.state === 'canceled' ? 'The batch could not trade, so you can take this back.' : batchLine(batch, now)}{order.planId && ' It came from your plan.'}</p>
       </div>
       <p className="rows__value num"><Money of={orderWorth(order, quotes)} /></p>
-      <button type="button" className={`btn btn--sm ${order.state === 'ready' ? '' : 'btn--secondary'}`} onClick={() => openSheet({ orderId: order.id })}>{order.state === 'ready' ? 'Claim it' : 'View order'}<span className="sr-only"> for {order.symbol}</span></button>
+      <button type="button" className={`btn btn--sm ${order.state === 'waiting' ? 'btn--secondary' : ''}`} onClick={() => openSheet({ orderId: order.id })}>{order.state === 'ready' ? 'Claim it' : order.state === 'canceled' ? 'Take it back' : 'View order'}<span className="sr-only"> for {order.symbol}</span></button>
     </li>
   );
 }

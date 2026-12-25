@@ -3,7 +3,6 @@ pragma solidity ^0.8.27;
 
 import {ZamaMultiChainConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {FHE, euint64} from "@fhevm/solidity/lib/FHE.sol";
-import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
 import {ERC7984} from "@openzeppelin/confidential-contracts/token/ERC7984/ERC7984.sol";
 import {ERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/token/ERC7984/extensions/ERC7984ERC20Wrapper.sol";
 import {ERC7984ObserverAccess} from "@openzeppelin/confidential-contracts/token/ERC7984/extensions/ERC7984ObserverAccess.sol";
@@ -13,7 +12,9 @@ import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {IERC20} from "@openzeppelin/contracts/interfaces/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
+import {AccountHistory} from "../access/AccountHistory.sol";
 import {IIdentityRegistry} from "../identity/IIdentityRegistry.sol";
+import {ConfidentialUSD} from "./ConfidentialUSD.sol";
 
 /// @title Encrypted shares of one asset, and the dividends they earn
 /// @notice Wraps a stock token. Only verified addresses can send or receive it. A holder can name an accountant who
@@ -41,7 +42,8 @@ contract BourseAsset is
 
     IIdentityRegistry public immutable registry;
     /// @notice Dividends are paid in encrypted cash, from this contract's own balance.
-    IERC7984ERC20Wrapper public immutable cash;
+    ConfidentialUSD public immutable cash;
+    AccountHistory private immutable _history;
 
     /// @notice Everything ever declared for one share.
     uint64 public accumulated;
@@ -60,7 +62,7 @@ contract BourseAsset is
     constructor(
         address issuer,
         IERC20 stock,
-        IERC7984ERC20Wrapper cash_,
+        ConfidentialUSD cash_,
         IIdentityRegistry registry_,
         string memory name_,
         string memory symbol_,
@@ -68,6 +70,7 @@ contract BourseAsset is
     ) ERC7984(name_, symbol_, contractURI_) ERC7984ERC20Wrapper(stock) Ownable(issuer) {
         registry = registry_;
         cash = cash_;
+        _history = cash_.history();
     }
 
     /// @notice The holding rule. The registry alone decides, so there is no second list to keep in step.
@@ -102,6 +105,8 @@ contract BourseAsset is
         FHE.allowTransient(owed, address(cash));
         paid = cash.confidentialTransfer(msg.sender, owed);
         _setOwed(msg.sender, FHE.sub(owed, paid));
+        FHE.allowTransient(paid, address(_history));
+        _history.record(msg.sender, AccountHistory.Kind.Dividend, 0, paid);
         emit DividendClaimed(msg.sender, paid);
     }
 

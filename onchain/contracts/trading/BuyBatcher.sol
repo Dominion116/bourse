@@ -3,10 +3,10 @@ pragma solidity ^0.8.27;
 
 import {FHE, euint64} from "@fhevm/solidity/lib/FHE.sol";
 import {BatcherConfidential} from "@openzeppelin/confidential-contracts/finance/BatcherConfidential.sol";
-import {IERC7984ERC20Wrapper} from "@openzeppelin/confidential-contracts/interfaces/IERC7984ERC20Wrapper.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import {BourseAsset} from "../assets/BourseAsset.sol";
+import {ConfidentialUSD} from "../assets/ConfidentialUSD.sol";
 import {MockStock} from "../assets/MockStock.sol";
 import {OracleVenue} from "../venue/OracleVenue.sol";
 import {BourseBatcher} from "./BourseBatcher.sol";
@@ -22,12 +22,12 @@ contract BuyBatcher is BourseBatcher {
     mapping(uint256 batchId => mapping(address account => bool)) private _credited;
 
     constructor(
-        IERC7984ERC20Wrapper cash,
+        ConfidentialUSD cash,
         BourseAsset asset,
         OracleVenue venue_,
         address planVault_,
         uint64 window_
-    ) BatcherConfidential(cash, asset) BourseBatcher(venue_, asset.registry(), window_) {
+    ) BatcherConfidential(cash, asset) BourseBatcher(venue_, asset.registry(), cash.history(), window_) {
         planVault = planVault_;
     }
 

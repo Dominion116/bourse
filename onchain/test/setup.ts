@@ -17,7 +17,8 @@ export async function setup() {
   const at = (w: typeof owner) => getAddress(w.account.address);
 
   const usd = await viem.deployContract('MockUSD', [at(owner)]);
-  const cash = await viem.deployContract('ConfidentialUSD', [usd.address, '']);
+  const history = await viem.deployContract('AccountHistory', [at(owner)]);
+  const cash = await viem.deployContract('ConfidentialUSD', [usd.address, history.address, '']);
   const registry = await viem.deployContract('IdentityRegistry', [at(owner), at(attester)]);
   const board = await viem.deployContract('PriceBoard', [at(owner), at(keeper)]);
   const venue = await viem.deployContract('OracleVenue', [at(owner), usd.address, board.address, 10]);
@@ -25,6 +26,7 @@ export async function setup() {
   const tsla = await viem.deployContract('MockStock', ['Tesla (testnet mock)', 'TSLAon', venue.address]);
   const fund = await viem.deployContract('MockStock', ['US Treasury bills (testnet mock)', 'TBILL', venue.address]);
   const vault = await viem.deployContract('PlanVault', [at(owner), cash.address]);
+  for (const writer of [cash, vault]) await history.write.addWriter([writer.address]);
 
   /** Deploys the encrypted shares of a stock and the two batchers that trade them. */
   const openMarket = async (stock: typeof nvda, name: string) => {
@@ -32,6 +34,7 @@ export async function setup() {
     const buy = await viem.deployContract('BuyBatcher', [cash.address, token.address, venue.address, vault.address, BigInt(WINDOW)]);
     const sell = await viem.deployContract('SellBatcher', [token.address, cash.address, venue.address, BigInt(WINDOW)]);
     for (const contract of [buy, sell]) await registry.write.setSystemContract([contract.address, true]);
+    for (const writer of [token, buy, sell]) await history.write.addWriter([writer.address]);
     await vault.write.addBatcher([buy.address]);
     return { asset: token, buy, sell };
   };
@@ -111,6 +114,6 @@ export async function setup() {
   return {
     vault, buy, sell, openMarket, giveCash, cashOf, sharesOf, as, order, proofFor, settle, declare,
     ...connection, owner, keeper, attester, alice, bob, carol, accountant, stranger, at,
-    usd, cash, registry, board, venue, nvda, tsla, fund, asset, now, attest, verify, encrypt, decrypt, giveShares,
+    usd, cash, history, registry, board, venue, nvda, tsla, fund, asset, now, attest, verify, encrypt, decrypt, giveShares,
   };
 }

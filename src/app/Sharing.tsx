@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Dialog } from '../components/Dialog';
 import { formatUsd, worth } from '../data/amount';
-import { data } from '../data/preview';
+import { data } from '../data';
 import type { Client } from '../data/types';
 import { cash as cashAsset } from '../lib/sample';
 import { Holdings } from './Holdings';
-import { AssetToken, BusyButton, Empty, Facts, Failed, Field, Page, Problem, Waiting } from './parts';
+import { AssetToken, BusyButton, Empty, Facts, Failed, Field, Page, Problem, Waiting, Warning } from './parts';
 import { href } from './router';
 import { formatDay, shortAddress, useLoad, useStore } from './store';
 import { useTask } from './useTask';
@@ -36,7 +36,7 @@ function Accountant() {
     setInvalid(ok ? '' : 'Enter the whole address. It starts with 0x and has 42 characters.');
     if (ok) setAsking('share'); else input.current?.focus();
   };
-  const share = () => void task.run(async () => { await data.shareWith(address.trim()); now.reload(); void refresh(); setAsking(null); setAddress(''); say('Your accountant can now read your account.'); });
+  const share = (who = address.trim()) => void task.run(async () => { await data.shareWith(who); now.reload(); void refresh(); setAsking(null); setAddress(''); say('Your accountant can now read your account.'); });
   const stop = () => void task.run(async () => { await data.stopSharing(); now.reload(); void refresh(); setAsking(null); say('You have stopped sharing.'); });
   const short = shortAddress(address.trim());
   if (now.error) return <Failed action="Check again" onRetry={now.reload}>{now.error}</Failed>;
@@ -48,6 +48,8 @@ function Accountant() {
           <section className="card" aria-labelledby="who-title">
             <h2 id="who-title">This person can read your account</h2>
             <div className="person"><AssetToken asset={PERSON} /><div><p className="mono person__address">{now.value.address}</p><p className="subtle">You added them on {formatDay(now.value.since)}.</p></div></div>
+            {now.value.partial && <Warning><p>The last change stopped halfway, so they can only read part of your account.</p><BusyButton type="button" className="btn btn--secondary btn--sm card__note" busy={task.busy && !asking} onClick={() => share(now.value!.address)}>Share the rest</BusyButton></Warning>}
+            {task.error && !asking && <Problem>{task.error}</Problem>}
             <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAsking('stop')}>Stop sharing</button>
           </section>
         ) : (
@@ -66,8 +68,9 @@ function Accountant() {
           <ul className="plain-list card__note"><li>They can read your balances, your dividends and the size of your orders.</li><li>They cannot buy, sell or move anything.</li><li>They cannot add anybody else.</li><li>They cannot read the amounts in your plans.</li></ul>
         </section>
       </div>
-      <Dialog open={asking === 'share'} onClose={close} title={`Let ${short} read your account?`} actions={<><button type="button" className="btn btn--secondary" onClick={close}>Keep it private</button><BusyButton type="button" busy={task.busy} onClick={share}>Share my account</BusyButton></>}>
+      <Dialog open={asking === 'share'} onClose={close} title={`Let ${short} read your account?`} actions={<><button type="button" className="btn btn--secondary" onClick={close}>Keep it private</button><BusyButton type="button" busy={task.busy} onClick={() => share()}>Share my account</BusyButton></>}>
         <p>They will be able to read your balances, dividends and order sizes. You can stop at any time, but you cannot take back what they have already been able to read.</p>
+        {!data.preview && <p className="subtle">This takes five short steps, because your cash and each of the four assets are shared separately.</p>}
         {task.error && <div className="card__note"><Problem>{task.error}</Problem></div>}
       </Dialog>
       <Dialog open={asking === 'stop'} onClose={close} title="Stop sharing your account?" actions={<><button type="button" className="btn btn--secondary" onClick={close}>Keep sharing</button><BusyButton type="button" busy={task.busy} onClick={stop}>Stop sharing</BusyButton></>}>
@@ -107,7 +110,7 @@ export function ClientPage({ address }: { address: string }) {
           <div className="split-view__main"><section className="card" aria-labelledby="client-holdings"><div className="cardhead"><h2 id="client-holdings">What they own</h2><p className="subtle num">It is worth {formatUsd(shares)}.</p></div><Holdings holdings={v.books.holdings} quotes={v.quotes} /></section></div>
           <div className="split-view__rest">
             <section className="card" aria-labelledby="client-cash"><div className="cardhead"><h2 id="client-cash">Cash</h2><AssetToken asset={cashAsset} /></div><p className="figure num">{formatUsd(v.books.cash)}</p></section>
-            <section className="card" aria-labelledby="client-income"><h2 id="client-income">Income</h2><Facts rows={[['Received so far', formatUsd(v.books.received)], ['Not claimed yet', formatUsd(v.books.owed)]]} /></section>
+            <section className="card" aria-labelledby="client-income"><h2 id="client-income">Income</h2><Facts rows={[[data.preview ? 'Received so far' : 'Received since they shared', formatUsd(v.books.received)], ['Not claimed yet', formatUsd(v.books.owed)]]} /></section>
           </div>
         </div>
       )}
