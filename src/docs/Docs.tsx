@@ -3,7 +3,7 @@ import { PrivacyTable } from '../app/PrivacyTable';
 import { Mark } from '../components/icons';
 import { Nav } from '../components/Nav';
 import { APP_URL, navItems } from '../landing/content';
-import { contracts, scan } from './contracts';
+import { contracts, deployed, scan } from './contracts';
 
 const items = navItems.map((i) => (i.href.startsWith('#') ? { ...i, href: `/${i.href}` } : i));
 
@@ -12,7 +12,20 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
     id: 'start', title: 'What Bourse is', body: <>
       <p>Bourse is an app for investing in tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances and order sizes are encrypted with Zama’s FHEVM, which lets a contract do sums on numbers it cannot read.</p>
       <p>Everything here is built for BNB Chain testnet, which is chain 97. The stocks are test copies, the dollars are test money, and neither has any real value.</p>
-      <p className="note">The app is a preview today. It uses example data in your browser, and it does not send anything to the chain yet.</p>
+      {!deployed && <p className="note">The app is a preview today. It uses example data in your browser, and it does not send anything to the chain yet.</p>}
+    </>,
+  },
+  {
+    id: 'try', title: 'Try it in a few minutes', body: <>
+      <p>You do not need any tBNB, because Bourse sends you some for the network fees.</p>
+      <ol className="docs__steps">
+        <li><strong>Open the app and sign in.</strong> Then pass the identity check with made-up details, and add test dollars.</li>
+        <li><strong>Buy some NVDAon.</strong> If you are alone in the batch, you can wait for somebody else or go ahead anyway. A batch of one settles after three minutes.</li>
+        <li><strong>Settle the batch and claim your shares.</strong> The order window takes you through both.</li>
+        <li><strong>Announce a test dividend.</strong> The button is on the Income page. You can claim your part right after it.</li>
+        <li><strong>Open “What others see”.</strong> It puts your real amounts next to the codes that everybody else finds.</li>
+      </ol>
+      {deployed && <p>To look around with example data instead, <a className="link" href={`${APP_URL}?preview`}>open the preview</a>.</p>}
     </>,
   },
   {
@@ -30,11 +43,22 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
   { id: 'who', title: 'Who can read what', body: <><p>This table covers every kind of information in the app.</p><PrivacyTable /></> },
   {
+    id: 'server', title: 'What our server receives', body: <>
+      <p>Your balances and orders never pass through our server. Your browser talks to BNB Chain and to Zama directly.</p>
+      <ul className="docs__list">
+        <li><strong>The identity check gets three things.</strong> They are your address, your country and your date of birth. The server signs an approval and keeps none of them. Your name never leaves your browser.</li>
+        <li><strong>The network fee request gets your address.</strong> The contract that pays it out records the address publicly.</li>
+        <li><strong>Privy handles email sign-in.</strong> It receives your email address and looks after the wallet it makes for you. If you connect your own wallet, Privy is not involved.</li>
+      </ul>
+    </>,
+  },
+  {
     id: 'limits', title: 'Where the privacy ends', body: <>
       <p>Encryption hides amounts. It does not hide everything, and you should know what is left.</p>
       <ul className="docs__list">
         <li><strong>Your address is public.</strong> People can see which batches it joined and which assets those batches traded.</li>
         <li><strong>A small batch protects you less.</strong> If you are alone, the total is your order. If there are two of you, the other investor can subtract their own amount and find yours.</li>
+        <li><strong>Three investors are not a promise.</strong> An order can be for zero, and nobody can tell, so a batch may be smaller than it looks.</li>
         <li><strong>Money is visible on its way in.</strong> The amount you add is public at the moment it is wrapped into cUSD.</li>
         <li><strong>Sharing cannot be undone for the past.</strong> When you remove an accountant, they cannot read any new balance. They keep access to the balances and orders they could already read.</li>
       </ul>
@@ -102,7 +126,7 @@ export function Docs() {
           </div>
         </div>
       </main>
-      <footer className="container docs__foot"><Mark /><p className="subtle">Bourse runs on test money and example prices. Company names belong to their owners, who are not connected with Bourse.</p></footer>
+      <footer className="container docs__foot"><Mark /><p className="subtle">{deployed ? 'Bourse runs on test money.' : 'Bourse runs on test money and example prices.'} Company names belong to their owners, who are not connected with Bourse.</p></footer>
     </>
   );
 }

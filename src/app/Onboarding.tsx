@@ -87,7 +87,8 @@ function SignIn() {
 
 const age = (iso: string) => { const b = new Date(`${iso}T00:00:00`), n = new Date(); return n.getFullYear() - b.getFullYear() - (n < new Date(n.getFullYear(), b.getMonth(), b.getDate()) ? 1 : 0); };
 
-function Identity({ renewing }: { renewing: boolean }) {
+/** `renewing` says whether an earlier check has run out or is about to. */
+export function Identity({ renewing, onDone }: { renewing?: 'late' | 'early'; onDone?: () => void }) {
   const [form, setForm] = useState({ name: '', country: '', birthDate: '' });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
   const list = useMemo(countries, []);
@@ -106,13 +107,13 @@ function Identity({ renewing }: { renewing: boolean }) {
     setErrors(next);
     const first = Object.keys(next)[0];
     if (first) { root.current?.querySelector<HTMLElement>(`#${first}`)?.focus(); return; }
-    void task.run(() => data.verifyIdentity(form));
+    void task.run(async () => { await data.verifyIdentity(form); onDone?.(); });
   };
 
   return (
     <>
       <Title focus="identity">{renewing ? 'Confirm who you are again.' : 'Confirm who you are.'}</Title>
-      <p>{renewing ? 'Your last check is no longer valid, and only verified people can hold stock tokens. Your balances are safe in the meantime.' : 'Only verified people can hold stock tokens.'} This check is a rehearsal that approves every adult, so please use made-up details.{!data.preview && ' Only the approval is recorded onchain.'}</p>
+      <p>{renewing === 'early' ? 'You can renew your check before it runs out, and nothing else changes.' : renewing ? 'Your last check is no longer valid, and only verified people can hold stock tokens. Your balances are safe in the meantime.' : 'Only verified people can hold stock tokens.'} This check is a rehearsal that approves every adult, so please use made-up details.{!data.preview && ' Only the approval is recorded onchain.'}</p>
       <form ref={root} className="form" noValidate onSubmit={submit}>
         <Field id="name" label="Full name" autoComplete="off" value={form.name} onChange={set('name')} error={errors.name} />
         <div className="field">
@@ -127,7 +128,7 @@ function Identity({ renewing }: { renewing: boolean }) {
         {task.error && <Problem>{task.error}</Problem>}
         <BusyButton busy={task.busy}>Verify my identity</BusyButton>
       </form>
-      <div className="form__links"><button type="button" className="textlink" onClick={() => void data.signOut()}>Sign out and start again</button></div>
+      {renewing !== 'early' && <div className="form__links"><button type="button" className="textlink" onClick={() => void data.signOut()}>Sign out and start again</button></div>}
     </>
   );
 }
@@ -168,7 +169,7 @@ export function Onboarding({ account }: { account: Account }) {
         <ol className="steps" aria-label="Opening your account">
           {STEPS.map((s, i) => <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'} aria-current={i === step ? 'step' : undefined}><span>{s}</span>{i < step && <span className="sr-only"> is done.</span>}</li>)}
         </ol>
-        <div className="onboard__body">{step === 0 ? <SignIn /> : step === 1 ? <Identity renewing={account.onboarded} /> : <Money />}</div>
+        <div className="onboard__body">{step === 0 ? <SignIn /> : step === 1 ? <Identity renewing={account.onboarded ? 'late' : undefined} /> : <Money />}</div>
       </div>
       <aside className="onboard__side" aria-label="About this step">
         <div className="onboard__picture" key={step}>{SIDES[step].picture}</div>

@@ -90,7 +90,7 @@ function Clients() {
   return (
     <section className="card" aria-label="Your clients">
       {list.value.length ? <ul className="rows rows--orders">{list.value.map((c) => <ClientRow key={c.address} client={c} />)}</ul> : (
-        <Empty title="Nobody is sharing with you yet." action={data.loadExampleClients && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={task.busy} onClick={example}>Show two example clients</BusyButton>}>Give your clients the address from your account menu. They stay in control and can remove you at any time.</Empty>
+        <Empty level="h2" title="Nobody is sharing with you yet." action={data.loadExampleClients && <BusyButton type="button" className="btn btn--secondary btn--sm" busy={task.busy} onClick={example}>Show two example clients</BusyButton>}>Give your clients the address from your account menu. They stay in control and can remove you at any time.</Empty>
       )}
     </section>
   );

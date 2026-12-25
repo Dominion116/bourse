@@ -9,7 +9,8 @@
 export type Amount = bigint;
 
 export type Session = { address: string; method: 'email' | 'wallet'; email?: string };
-export type Account = { session: Session | null; verified: boolean; onboarded: boolean };
+/** `runsOut` is set during the last 30 days of an identity check, so that it can be renewed in time. */
+export type Account = { session: Session | null; verified: boolean; onboarded: boolean; runsOut?: number };
 export type Identity = { name: string; country: string; birthDate: string };
 
 export type Holding = { symbol: string; units: Amount };

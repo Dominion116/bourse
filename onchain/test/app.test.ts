@@ -249,6 +249,13 @@ void describe('The app on the contracts', () => {
     await t.tick();
     assert.deepEqual([await app.decryptOrders(), (await app.decryptPortfolio()).cash], [[], 1_000n * USD]);
 
+    // The app says so a month before the check runs out, and it can be renewed early.
+    await t.later(340 * DAY);
+    const early = t.visit(wallet, kept).app;
+    assert.deepEqual([early.getAccount().verified, typeof early.getAccount().runsOut], [true, 'number']);
+    await early.verifyIdentity({ name: '', country: 'NG', birthDate: '1990-01-01' });
+    assert.deepEqual([early.getAccount().verified, early.getAccount().runsOut], [true, undefined]);
+
     await t.later(366 * DAY);
     const back = t.visit(wallet, kept).app;
     assert.deepEqual([back.getAccount().verified, back.getAccount().onboarded], [false, true]);

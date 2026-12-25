@@ -63,8 +63,8 @@ export function Ready({ children }: { children: () => ReactNode }) {
   return error ? <Failed action="Decrypt my balances again" onRetry={retry}>{error}</Failed> : <Waiting>Your balances are being decrypted on this device.</Waiting>;
 }
 
-export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
-  return <div className="empty"><Coin size={96} angle={0.5} rotate={-20} /><h3>{title}</h3><p className="subtle">{children}</p>{action}</div>;
+export function Empty({ title, children, action, level: Heading = 'h3' }: { title: string; children: ReactNode; action?: ReactNode; level?: 'h2' | 'h3' }) {
+  return <div className="empty"><Coin size={96} angle={0.5} rotate={-20} /><Heading>{title}</Heading><p className="subtle">{children}</p>{action}</div>;
 }
 
 export const AssetToken = ({ asset }: { asset: Pick<Asset, 'mark' | 'tone' | 'ink'> }) => <Token mark={asset.mark} tone={asset.tone} ink={asset.ink} />;

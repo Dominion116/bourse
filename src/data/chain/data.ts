@@ -60,6 +60,8 @@ const LOW_GAS = 500_000_000_000_000n;
 /** Several screens ask for the same things at once, so one reading serves all of them. */
 const FRESH = 3_000;
 const HISTORY_FRESH = 10 * 60_000;
+/** How long before an identity check runs out the app starts to say so. */
+const REMIND = 30 * DAY;
 /** The app and the contracts name the fund differently. */
 const appSymbol = (symbol: string) => (symbol === 'TBILL' ? 'T-bill fund' : symbol);
 const millis = (seconds: bigint | number) => Number(seconds) * 1000;
@@ -101,12 +103,15 @@ export class ChainData implements BourseData {
     const blank: Saved = { session: null, verifiedUntil: 0, onboarded: false };
     try { return { ...blank, ...JSON.parse(this.o.storage.read() ?? '{}') }; } catch { return blank; }
   }
-  private look(): Account { const { session, verifiedUntil, onboarded } = this.saved; return { session, verified: verifiedUntil > this.now(), onboarded }; }
+  private look(): Account {
+    const { session, verifiedUntil, onboarded } = this.saved, left = verifiedUntil - this.now();
+    return { session, verified: left > 0, onboarded, ...(left > 0 && left < REMIND && { runsOut: verifiedUntil }) };
+  }
   private save(change: Partial<Saved>) {
     this.saved = { ...this.saved, ...change };
     this.o.storage.write(JSON.stringify(this.saved));
     const next = this.look(), now = this.snapshot;
-    if (next.session === now.session && next.verified === now.verified && next.onboarded === now.onboarded) return;
+    if (next.session === now.session && next.verified === now.verified && next.onboarded === now.onboarded && next.runsOut === now.runsOut) return;
     this.snapshot = next;
     this.listeners.forEach((l) => l());
   }

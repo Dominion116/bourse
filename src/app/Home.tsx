@@ -8,14 +8,15 @@ import { AddMoney } from './AddMoney';
 import { HistoryChart } from './HistoryChart';
 import { Holdings } from './Holdings';
 import { OpenOrders, unfinished } from './Orders';
-import { AssetToken, BusyButton, Empty, Page, Problem, Ready } from './parts';
+import { AssetToken, BusyButton, Empty, Page, Problem, Ready, Warning } from './parts';
 import { href } from './router';
-import { Money, orderWorth, useBooks, useStore } from './store';
+import { Money, formatDay, orderWorth, useAccount, useBooks, useStore } from './store';
 import { useTask } from './useTask';
 
 export function Home() {
   const { books, error, hidden, setHidden, refresh, say, showPrivacy } = useStore();
   const [adding, setAdding] = useState(false);
+  const { runsOut } = useAccount();
   let total = 0n;
   if (books) {
     const { portfolio, quotes, orders, plans } = books;
@@ -32,6 +33,7 @@ export function Home() {
         <button type="button" className="btn" onClick={() => setAdding(true)}>Add money</button>
       </>}
     >
+      {runsOut && <Warning><strong>Your identity check runs out on {formatDay(runsOut)}.</strong> After that you cannot buy or sell until you renew it. <a href={href('identity')}>Renew it now</a></Warning>}
       <Ready>{() => <Overview />}</Ready>
       <p className="foot subtle">{data.preview ? 'Prices are examples and do not update.' : 'These are testnet copies with no real value. Their prices follow the real tokens on BNB Chain.'}</p>
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add test dollars to your cash." actions={null}>

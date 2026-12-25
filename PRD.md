@@ -178,6 +178,9 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 - `FHE.mulDiv` works for dividends. A transfer that settles both sides uses 24% of the HCU limit and 42% of the depth limit. A batch claim is the deepest step, at 46%.
 - BSC testnet: Zama's contracts are live and its relayer accepts our encrypted input. The deploy and decrypt round trip still needs a funded key.
 - On BNB Chain, the SDK also needs an Ethereum connection (Sepolia for testnet) to verify Zama's encryption key.
+- The app uses `@fhevm/sdk` 0.14.10 as well, instead of `@zama-fhe/sdk`, because it is proven on chain 97.
+- Public testnet nodes keep about a day of events, so an `AccountHistory` contract stores each account's encrypted history. A `TestIssuer` contract lets a judge announce a test dividend.
+- Encrypting an order takes about 20 seconds in Chrome on a two-core laptop, and about 40 in a browser without threads.
 - The Hardhat plugin 0.14.2 encrypts on development networks only, so testnet scripts use `@fhevm/sdk` directly.
 - `NVDAon`, `TSLAon` and `AAPLon` are live on BNB mainnet with 18 decimals.
 
@@ -215,7 +218,7 @@ The interface comes first. Phases 1 and 2 build every screen against a mock data
 | Risk | Fallback |
 |---|---|
 | OpenZeppelin 0.5.3 won't compile against `@fhevm/solidity` 0.14.9 | Copy the needed files into the repo (MIT) and fix imports |
-| BSC testnet's relayer or coprocessor is slow or down | Batches can be retried. The app shows "settling" with a link to the transaction. Record the video early |
+| BSC testnet's relayer or coprocessor is slow or down | Batches can be retried, and the app shows each step while it settles. Record the video early |
 | `mulDiv` in the dividend accumulator costs too much HCU per transfer | Cast to `euint128`, or settle dividends only on claim and record date (a snapshot per declaration) |
 | A batch with one investor leaks their size | Minimum batch size, the lone-investor warning with the option to wait, and a plain note in the docs |
 | GitHub Actions cron runs late (often 5–15 min) | The "Settle now" button in the app; anyone can settle |
