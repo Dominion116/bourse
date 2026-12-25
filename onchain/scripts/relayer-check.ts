@@ -20,6 +20,7 @@ const estimate = async (name: string, args: unknown[]) => {
   const { abi, bytecode } = await hre.artifacts.readArtifact(name);
   return client.estimateGas({ account: user, data: encodeDeployData({ abi: abi as Abi, bytecode: bytecode as Hex, args }) });
 };
+// The batchers are missing here, because deploying one needs the wrappers to be on the chain already.
 // The wrappers read their token's decimals when they are deployed, so they are pointed at a live token (WBNB).
 const wbnb = '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd';
 const plan: [string, number, unknown[]][] = [
@@ -30,7 +31,8 @@ const plan: [string, number, unknown[]][] = [
   ['PriceBoard', 1, [user, user]],
   ['OracleVenue', 1, [user, wbnb, user, 10]],
   ['MockStock', 4, ['Tesla (testnet mock)', 'TSLAon', user]],
-  ['BourseAsset', 4, [wbnb, user, 'Confidential Tesla (testnet mock)', 'cTSLAon', '']],
+  ['PlanVault', 1, [user, wbnb]],
+  ['BourseAsset', 4, [user, wbnb, user, user, 'Confidential Tesla (testnet mock)', 'cTSLAon', '']],
 ];
 const gas = await Promise.all(plan.map(([name, , args]) => estimate(name, args)));
 const total = plan.reduce((sum, [, count], i) => sum + gas[i] * BigInt(count), 0n);

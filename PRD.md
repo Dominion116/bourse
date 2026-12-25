@@ -123,10 +123,12 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 `BuyBatcher` and `SellBatcher` subclass OpenZeppelin's `BatcherConfidential`: one of each per asset, 8 in all.
 - `_executeRoute` swaps through the venue.
 - `exchangeRateDecimals` is 12, not the default 6. With 6, a $341 share settles at 0.002930 per dollar, which rounds away up to 0.03% of each order.
-- **Minimum batch size:** `dispatchBatch` may run only when the batch has at least 3 depositors, or its window (3 minutes on testnet) has ended.
+- **Minimum batch size:** `dispatchBatch` may run only when the batch has at least 3 depositors, or its window (3 minutes on testnet) has ended. The window starts with the batch's first order. The rule makes it harder to single someone out, but it is no guarantee: an order can be for zero without anyone knowing.
   - The app shows how many investors are in a batch and warns an investor who is alone in one, offering to wait for the next.
 - `quit` works only for a cancelled batch, so leaving a batch can't be used to reveal amounts.
-- Joining for someone else: the plan vault can join on an investor's behalf, by overriding `onConfidentialTransferReceived` to read the beneficiary from `data` when the sender is `PlanVault`.
+- **Cancelling:** a closed batch that can't trade, for example because the price is too old, can be retried. After an hour it is cancelled instead, so deposits are never stuck. A batch worth less than the smallest unit is cancelled at once.
+- An order can name the batch it was meant for in `data`. It fails, and moves nothing, if that batch has already closed.
+- Joining for someone else: the plan vault can join on an investor's behalf. `onConfidentialTransferReceived` can't be overridden in 0.5.3, so `_join` reads the beneficiary from the transfer's `data` when the sender is `PlanVault`.
 - Settlement takes three steps:
   1. dispatch (the batch total is unwrapped and publicly decrypted)
   2. `dispatchBatchCallback` with the relayer's proof
@@ -137,22 +139,26 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 ### 5.5 Dividends
 - A per-share accumulator with encrypted balances.
 - On every balance change, `_update` settles the amount owed to both sides: `owed += FHE.mulDiv(balance, accNow - accUser, 1e12)`. The encrypted balance is multiplied by public numbers. If HCU or overflow is a problem, use a `euint128` cast.
-- `declareDividend(ratePerShare)`: the issuer funds `DividendPool` with cUSD equal to rate × total wrapped (a public number).
-- `claimDividends()` moves the encrypted amount owed from the pool to the holder.
+- `declareDividend(dollarsPerShare)`: the issuer pays in test dollars equal to rate × total wrapped (a public number). Each `BourseAsset` holds its own dividend cash, so there is no separate pool contract.
+- `claimDividends()` moves the encrypted amount owed to the holder's cash.
+- Whoever holds a share when a dividend is declared earns it: a buyer from the moment their batch settles, even before they claim, and a seller until their order joins a batch. If a sell batch is cancelled, dividends declared while the shares were in it are not made up.
 - The T-bill fund pays no dividends. Its price rises instead.
 
 ### 5.6 `PlanVault`
-- An investor deposits an encrypted cUSD budget and sets an encrypted amount per period for one asset.
-- `run(investor, planId)` may be called once per period by anyone (the keeper):
+- An investor sets an encrypted cUSD budget and an encrypted amount per period for one asset. They first make the vault an operator of their cash. The inputs go to the vault directly, because an input sent through the token could be copied and read by someone else.
+- `run(planId)` may be called once per period by anyone (the keeper):
   - `spend = FHE.min(amount, remaining)`
-  - `remaining -= spend`
-  - `confidentialTransferAndCall(buyBatcher, spend, data=investor)`
+  - `spent = confidentialTransferAndCall(buyBatcher, spend, data=investor)`
+  - `remaining -= spent`
+- A period is 7, 14 or 30 days. Missed periods are skipped, not made up for.
+- An empty plan keeps joining with zero until the investor ends it, because stopping would show that the budget has run out.
 - Withdrawing the unspent budget is allowed at any time.
 
 ### 5.7 Tests and budget
 - Hardhat tests on the FHEVM mock for every contract. They cover the full buy, sell, dividend and plan loops with three investors and an accountant, and the guards: unverified holder, single-investor batch, `quit` refused, observer revoked.
 - Measure HCU per transaction and keep each one under 80% of the limits (20M per transaction, 5M depth).
 - Aim for coverage above 90% on the core contracts.
+- **Result (25 Dec):** every step is under 80% of both limits on the mock. The deepest is claiming a dividend, at 49% of the depth limit. The largest in total is claiming shares after a dividend, at 34%. Line coverage is 100%.
 
 ## 6. App
 
