@@ -54,9 +54,9 @@ const SECTIONS: { id: string; title: string; body: ReactNode }[] = [
   },
   {
     id: 'contracts', title: 'Contracts', body: <>
-      <p>{contracts.some((c) => c.address) ? 'You can read each contract on BscScan.' : 'The contracts are not deployed yet. Each address will be linked here as soon as it is live on testnet.'}</p>
+      <p>{contracts.some((c) => c.addresses.length) ? 'You can read each contract on BscScan.' : 'The contracts are not deployed yet. Each address will be linked here as soon as it is live on testnet.'}</p>
       <table className="docs__contracts"><thead><tr><th scope="col">Contract</th><th scope="col">What it does</th><th scope="col">Address</th></tr></thead><tbody>
-        {contracts.map((c) => <tr key={c.name}><th scope="row">{c.name}</th><td>{c.job}</td><td>{c.address ? <a className="link mono" href={scan(c.address)} target="_blank" rel="noreferrer">{c.address.slice(0, 6)}…{c.address.slice(-4)}<span className="sr-only"> (opens in a new tab)</span></a> : <span className="subtle">Not deployed yet</span>}</td></tr>)}
+        {contracts.map((c) => <tr key={c.name}><th scope="row">{c.name}</th><td>{c.job}</td><td>{c.addresses.length ? c.addresses.map((a) => <div key={a.address}>{a.label && <span className="subtle">{a.label} </span>}<a className="link mono" href={scan(a.address)} target="_blank" rel="noreferrer">{a.address.slice(0, 6)}…{a.address.slice(-4)}<span className="sr-only"> (opens in a new tab)</span></a></div>) : <span className="subtle">Not deployed yet</span>}</td></tr>)}
       </tbody></table>
     </>,
   },

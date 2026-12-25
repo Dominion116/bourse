@@ -5,7 +5,9 @@
 import hre from 'hardhat';
 import { encodeDeployData, formatEther, type Abi, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount, privateKeyToAddress } from 'viem/accounts';
-import { client, fhevm, signPermit, timed } from './bsc-testnet.js';
+import { client, fhevm, signPermit } from '../lib/testnet.ts';
+
+const timed = async <T>(label: string, work: Promise<T>) => { const started = Date.now(), result = await work; console.log(`${label}: ${((Date.now() - started) / 1000).toFixed(1)}s`); return result; };
 
 // Throwaway addresses. Nothing is sent from them.
 const account = privateKeyToAccount(generatePrivateKey()), user = account.address;
@@ -32,6 +34,7 @@ const plan: [string, number, unknown[]][] = [
   ['OracleVenue', 1, [user, wbnb, user, 10]],
   ['MockStock', 4, ['Tesla (testnet mock)', 'TSLAon', user]],
   ['PlanVault', 1, [user, wbnb]],
+  ['GasDrip', 1, [user, user]],
   ['BourseAsset', 4, [user, wbnb, user, user, 'Confidential Tesla (testnet mock)', 'cTSLAon', '']],
 ];
 const gas = await Promise.all(plan.map(([name, , args]) => estimate(name, args)));

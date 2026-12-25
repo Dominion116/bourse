@@ -113,10 +113,10 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 ### 5.2 `IdentityRegistry`
 - The attester signs an EIP-712 statement (address, expiry). Anyone can submit it, and the registry records the address as verified.
 - An expired check stops a holder from moving shares, even to sell, until they renew it. The app should remind them before that.
-- The attester key belongs to a Vercel function on testnet. On mainnet, a KYC provider replaces it.
+- The attester key belongs to a Cloudflare Pages function on testnet. The browser sends it the address, country and birth date, but never the name, and nothing is stored. On mainnet, a KYC provider replaces it.
 
 ### 5.3 `PriceBoard` and `OracleVenue`
-- `PriceBoard`: the keeper sets prices, and the T-bill fund's price accrues daily.
+- `PriceBoard`: the keeper sets prices from the real Ondo tokens on BNB mainnet (DefiLlama and CoinGecko, which must agree within 5%), and the T-bill fund's price accrues daily.
 - `OracleVenue`: swaps MockUSD for a MockStock and back at the board price plus a public spread. On mainnet it's swapped for the issuer's mint and redeem, or for PancakeSwap.
 
 ### 5.4 Batchers
@@ -168,9 +168,9 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 |---|---|
 | Contracts | Hardhat `^3.20.0`, `@fhevm/hardhat-plugin-v3` `^0.14.1`, `@fhevm/solidity` `^0.14.9`, `@fhevm/sdk` `^0.14.9` (as in Zama's template); `@openzeppelin/confidential-contracts` 0.5.3, `@openzeppelin/contracts` `^5.6.1` |
 | Frontend | React `^19.3.1`, Vite `^8.3.6`, TypeScript `^5.9.3`, plain CSS; `viem` `^2.57.16`; `@zama-fhe/sdk` 3.10.0 (has the `bscTestnet` preset); `@privy-io/react-auth` `^3.52.2` |
-| Server | Vercel functions in the same app: `/api/attest` (identity signature), `/api/gas` (tBNB drip, once a day per address) |
+| Server | Cloudflare Pages functions in the same project: `/api/attest` (identity signature), `/api/gas` (tBNB drip). The `GasDrip` contract holds the tBNB and enforces once a day per address and a daily total, so the server needs no database |
 | Keeper | A GitHub Actions workflow every 5 minutes: dispatches batches, finalizes them through the relayer, runs plans that are due, updates prices |
-| Hosting | Vercel for the app. Nothing heavy runs on this PC: Hardhat, tests and the dev server run in a GitHub Codespace (`.devcontainer`) |
+| Hosting | Cloudflare Pages for the app. Nothing heavy runs on this PC: Hardhat, tests and the dev server run in a GitHub Codespace (`.devcontainer`) |
 
 **Version catch:** OpenZeppelin 0.5.3 expects `@fhevm/solidity` 0.11.1, which has no BSC config. Day 1 tries 0.5.3 against 0.14.9 using an npm `overrides` entry. If it doesn't compile, copy the files we need into `contracts/vendor/oz/`, keeping their MIT headers: ERC7984, the wrapper, `BatcherConfidential`, `ERC7984Restricted`, `ERC7984ObserverAccess`, `FHESafeMath`. Then fix the imports. **Result (25 Dec):** the `overrides` entry works, so nothing is copied.
 
@@ -219,6 +219,7 @@ The interface comes first. Phases 1 and 2 build every screen against a mock data
 | `mulDiv` in the dividend accumulator costs too much HCU per transfer | Cast to `euint128`, or settle dividends only on claim and record date (a snapshot per declaration) |
 | A batch with one investor leaks their size | Minimum batch size, the lone-investor warning with the option to wait, and a plain note in the docs |
 | GitHub Actions cron runs late (often 5–15 min) | The "Settle now" button in the app; anyone can settle |
+| The keeper uses more Actions minutes than a private repository gets for free (about 8,600 a month against 2,000) | The workflow is off until `KEEPER_ENABLED` is "true". Turn it on when the repository is public |
 | Judges have no tBNB | The `/api/gas` drip and the in-app faucet. Fund the drip wallet early |
 | Mock tokens share mainnet symbols | "Testnet mock" in every token name and on every screen. Ondo's documented symbols are used; Day 1 confirms the three are live on BNB mainnet |
 

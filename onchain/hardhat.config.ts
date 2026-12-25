@@ -8,6 +8,8 @@ export default defineConfig({
   plugins: [hardhatToolboxViemPlugin, fhevmPlugin],
   // Tests run on the same optimized bytecode that gets deployed.
   solidity: { profiles: { default: solc, production: solc } },
+  // Only `npm run verify` uses this key, and only for BscScan.
+  verify: { etherscan: { apiKey: configVariable('ETHERSCAN_API_KEY') } },
   networks: {
     hardhatMainnet: { type: 'edr-simulated', chainType: 'l1' },
     bscTestnet: {

@@ -1,0 +1,39 @@
+# Updates prices, runs plans that are due and settles batches on BSC testnet.
+#
+# It is off until the repository variable KEEPER_ENABLED is set to "true". While the repository is private, a run every
+# five minutes uses about 8,600 Actions minutes a month. Public repositories run it for free.
+name: Keeper
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper
+
+jobs:
+  visit:
+    if: github.event_name == 'workflow_dispatch' || vars.KEEPER_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: onchain
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: onchain/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run keeper
+        env:
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          BSC_TESTNET_RPC_URL: ${{ vars.BSC_TESTNET_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com' }}

@@ -10,7 +10,10 @@
     "noUnusedParameters": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // onchain/ can have its own copy of viem. The site always uses this one.
+    "paths": { "viem": ["./node_modules/viem"], "viem/*": ["./node_modules/viem/*"] },
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src", "functions", "server"]
 }
