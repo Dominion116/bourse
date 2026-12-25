@@ -50,14 +50,16 @@ This table goes in the README and in the app's "Who can see this" sheet. It answ
 | Data | Who can decrypt it | Public |
 |---|---|---|
 | Your balance of each stock and of cash | You, and your accountant if you shared | Nothing |
-| The amount of each buy or sell order | You | That your address joined a buy (or sell) batch for that asset |
+| The amount of each buy or sell order | You, and your accountant while you share | That your address joined a buy (or sell) batch for that asset |
 | Your dividends due and received | You, and your accountant if you shared | The dividend rate per share |
 | Your plan's amount per period and remaining budget | You | That a plan exists and when it runs |
+| The money you add | Everyone, as it arrives | The amount is public while it is wrapped into cUSD, and encrypted after that |
+| Which accountant you chose | Everyone | The address you named, but not what it can read |
 | The total of each settlement batch | Everyone, after settlement | It's needed to execute the swap. Hidden in a crowd: see the minimum batch size below |
 | Total wrapped per asset | Everyone | The wrapper holds the underlying token publicly |
 | Prices, rules, fees, identity status | Everyone | Yes |
 
-What we disclose honestly in the docs: the public can see which addresses joined which batch, but not how much they put in. A batch with a single investor would reveal that investor's size once it settles, which is why the minimum batch size rule exists (section 5.4).
+What we disclose honestly in the docs: the public can see which addresses joined which batch, but not how much they put in. A batch with a single investor would reveal that investor's size once it settles, which is why the minimum batch size rule exists (section 5.4). In a batch of two, the other investor can subtract their own amount and find yours.
 
 ## 4. Scope
 
@@ -76,9 +78,9 @@ What we disclose honestly in the docs: the public can see which addresses joined
    - Each holder accrues an encrypted amount owed, computed on their encrypted balance and correct across transfers and trades. They claim it in cUSD.
 5. **Recurring plans.** "Invest $X in Y every week": the amount and the total budget are encrypted, and spending is capped with `FHE.min` (the running-budget pattern).
 6. **Share with an accountant.**
-   - The investor names one observer address (`ERC7984ObserverAccess`). That address can then decrypt their balances and income.
+   - The investor names one observer address (`ERC7984ObserverAccess`). That address can then decrypt their balances, their income and the size of each transfer, which includes orders.
    - The accountant's view lists the clients who shared with them.
-   - Revoking takes one click and applies from then on.
+   - Revoking takes one click. It stops access to new balances only, because `FHE.allow` is permanent: the accountant keeps whatever they could already read.
 7. **"What the public sees."** Side by side: your real portfolio, and what BscScan shows for your address (handles, no amounts). This is the demo's key moment.
 8. **Statements.** Export a CSV of the investor's decrypted trades, dividends and holdings for a chosen period, built in the browser.
 
@@ -98,8 +100,8 @@ What we disclose honestly in the docs: the public can see which addresses joined
 Built from Zama's current template (`zama-ai/fhevm-hardhat-template`, Hardhat 3) on `@fhevm/solidity` 0.14.9. That is the first version with `ZamaBscConfig` and `ZamaMultiChainConfig` for chains 56 and 97. Every contract inherits `ZamaMultiChainConfig`. Amounts are `euint64` with 6 decimals.
 
 ### 5.1 Assets and money
-- **`MockUSD`**: an ERC-20 with 6 decimals and a capped public faucet.
-- **`cUSD`**: an `ERC7984ERC20Wrapper` over MockUSD. Cash is not restricted.
+- **`MockUSD`**: an ERC-20 with 6 decimals and a public faucet, capped at $1,000 per request and $10,000 per day. `faucetAndCall` adds encrypted money in one transaction.
+- **`cUSD`**: an `ERC7984ERC20Wrapper` over MockUSD. Cash is not restricted. It has `ERC7984ObserverAccess` too, because the accountant's view shows cash.
 - **`MockStock`** (×4, ERC-20 with 18 decimals): `NVDAon`, `TSLAon`, `AAPLon` and the T-bill fund, each named "… (testnet mock)". Mintable only by the venue, which mirrors how the issuer mints at the market price.
 - **`BourseAsset`** (×4): an `ERC7984ERC20Wrapper` over each MockStock (rate 10¹²; symbols `cNVDAon` and so on), with:
   - a holding rule: `canTransact` requires `IdentityRegistry.isVerified`, built on `ERC7984Restricted`
@@ -110,6 +112,7 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 
 ### 5.2 `IdentityRegistry`
 - The attester signs an EIP-712 statement (address, expiry). Anyone can submit it, and the registry records the address as verified.
+- An expired check stops a holder from moving shares, even to sell, until they renew it. The app should remind them before that.
 - The attester key belongs to a Vercel function on testnet. On mainnet, a KYC provider replaces it.
 
 ### 5.3 `PriceBoard` and `OracleVenue`
@@ -119,6 +122,7 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 ### 5.4 Batchers
 `BuyBatcher` and `SellBatcher` subclass OpenZeppelin's `BatcherConfidential`: one of each per asset, 8 in all.
 - `_executeRoute` swaps through the venue.
+- `exchangeRateDecimals` is 12, not the default 6. With 6, a $341 share settles at 0.002930 per dollar, which rounds away up to 0.03% of each order.
 - **Minimum batch size:** `dispatchBatch` may run only when the batch has at least 3 depositors, or its window (3 minutes on testnet) has ended.
   - The app shows how many investors are in a batch and warns an investor who is alone in one, offering to wait for the next.
 - `quit` works only for a cancelled batch, so leaving a batch can't be used to reveal amounts.
@@ -162,7 +166,14 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 | Keeper | A GitHub Actions workflow every 5 minutes: dispatches batches, finalizes them through the relayer, runs plans that are due, updates prices |
 | Hosting | Vercel for the app. Nothing heavy runs on this PC: Hardhat, tests and the dev server run in a GitHub Codespace (`.devcontainer`) |
 
-**Version catch:** OpenZeppelin 0.5.3 expects `@fhevm/solidity` 0.11.1, which has no BSC config. Day 1 tries 0.5.3 against 0.14.9 using an npm `overrides` entry. If it doesn't compile, copy the files we need into `contracts/vendor/oz/`, keeping their MIT headers: ERC7984, the wrapper, `BatcherConfidential`, `ERC7984Restricted`, `ERC7984ObserverAccess`, `FHESafeMath`. Then fix the imports.
+**Version catch:** OpenZeppelin 0.5.3 expects `@fhevm/solidity` 0.11.1, which has no BSC config. Day 1 tries 0.5.3 against 0.14.9 using an npm `overrides` entry. If it doesn't compile, copy the files we need into `contracts/vendor/oz/`, keeping their MIT headers: ERC7984, the wrapper, `BatcherConfidential`, `ERC7984Restricted`, `ERC7984ObserverAccess`, `FHESafeMath`. Then fix the imports. **Result (25 Dec):** the `overrides` entry works, so nothing is copied.
+
+**Other Day 1 results (25 Dec):**
+- `FHE.mulDiv` works for dividends. A transfer that settles both sides uses 24% of the HCU limit and 42% of the depth limit. A batch claim is the deepest step, at 46%.
+- BSC testnet: Zama's contracts are live and its relayer accepts our encrypted input. The deploy and decrypt round trip still needs a funded key.
+- On BNB Chain, the SDK also needs an Ethereum connection (Sepolia for testnet) to verify Zama's encryption key.
+- The Hardhat plugin 0.14.2 encrypts on development networks only, so testnet scripts use `@fhevm/sdk` directly.
+- `NVDAon`, `TSLAon` and `AAPLon` are live on BNB mainnet with 18 decimals.
 
 **Screens:**
 1. **Landing:** the pitch, "Start investing" and "See what the public sees".

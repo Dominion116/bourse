@@ -1,0 +1,5 @@
+{
+  "name": "Bourse contracts",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "postCreateCommand": "cd onchain && npm ci"
+}
