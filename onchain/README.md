@@ -39,7 +39,7 @@ npm run check:testnet # BSC testnet with DEPLOYER_PRIVATE_KEY: deploy, encrypt, 
 2. **Deployer:** fund a new wallet with about 0.05 tBNB, and set its key as `DEPLOYER_PRIVATE_KEY`.
 3. **Contracts:** run `npm run deploy` here. If it stops halfway, run it again and it carries on. It writes every address to `deployments/bscTestnet.json`, which the website, the docs and the keeper read.
 4. **Source code:** run `npm run verify`. Sourcify needs no key, and `ETHERSCAN_API_KEY` adds BscScan.
-5. **Website:** commit the two files in `deployments/`, then deploy the site again so that its server functions have the addresses.
+5. **Website:** in the main folder, run `npm run readme` to put the addresses in the main README. Commit it with the two files in `deployments/`, then deploy the site again so that its server functions have the addresses.
 6. **Check:** run `npm run round`. Three new investors go through every flow.
 7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due and settles batches. `npm run keeper` does one visit by hand.
 

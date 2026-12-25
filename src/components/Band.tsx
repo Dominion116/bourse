@@ -9,7 +9,7 @@ export function Band({ lines }: { lines: string[] }) {
   const inView = useInView(root);
   const repeated = Array.from({ length: Math.ceil(9 / lines.length) }, () => lines).flat();
   return (
-    <div ref={root} className="band" data-paused={paused || !inView}>
+    <div ref={root} role="region" aria-label={lines[0]} className="band" data-paused={paused || !inView}>
       <div className="band__track">
         {[0, 1].map((copy) => <ul key={copy} className="band__group" aria-hidden={copy === 1}>{repeated.map((line, i) => <li key={i} aria-hidden={i >= lines.length || undefined}>{line}</li>)}</ul>)}
       </div>

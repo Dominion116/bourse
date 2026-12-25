@@ -57,7 +57,8 @@ function Palette({ theme }: { theme: 'light' | 'dark' }) {
           const ratio = c.on && hex ? contrast(hex, values[c.on]) : 0;
           return (
             <li key={c.token}>
-              <button type="button" className="swatch" onClick={() => copy(hex)} aria-label={`Copy ${hex}, the value of ${c.token}.`}>
+              <button type="button" className="swatch" onClick={() => copy(hex)}>
+                <span className="sr-only">Copy this color: </span>
                 <span className="swatch__chip" style={c.text && c.on !== 'canvas' ? { background: `var(--color-${c.on})`, color: `var(--color-${c.token})` } : { background: `var(--color-${c.token})` }}>{c.text && c.on !== 'canvas' && 'Aa'}</span>
                 <span className="swatch__name">{c.token}</span>
                 <span className="swatch__hex num">{copied === hex && hex ? 'It is copied.' : hex.toUpperCase()}</span>

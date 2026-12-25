@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && npx wrangler pages deploy --branch main",
-    "keys": "node scripts/setup-keys.mjs"
+    "keys": "node scripts/setup-keys.mjs",
+    "readme": "node scripts/readme-contracts.mjs"
   },
   "dependencies": {
     "@fhevm/sdk": "0.14.10",

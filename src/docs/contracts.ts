@@ -1,7 +1,9 @@
 import file from '../../onchain/deployments/bscTestnet.json';
-import { markets, type Deployment } from '../../onchain/lib/deployment.ts';
+import { isDeployed, markets, type Deployment } from '../../onchain/lib/deployment.ts';
 
 const { entries } = file as unknown as Deployment;
+/** Pages that describe the app use this, so that they never call it live too early or a preview too late. */
+export const deployed = isDeployed(file as unknown as Deployment);
 /** Addresses come from the file that the deploy script writes, so the docs are never out of step with the chain. */
 const one = (key: string) => (entries[key] ? [{ label: '', address: entries[key].address }] : []);
 const each = (...kinds: string[]) => markets.flatMap(({ symbol }) => kinds.flatMap((kind) => { const entry = entries[`${symbol}.${kind}`]; return entry ? [{ label: kinds.length > 1 ? `${symbol} ${kind}` : symbol, address: entry.address }] : []; }));
