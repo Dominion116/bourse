@@ -12,7 +12,12 @@
     "coverage": "hardhat test --coverage",
     "typecheck": "tsc --noEmit",
     "check:relayer": "hardhat run scripts/relayer-check.ts",
-    "check:testnet": "hardhat run scripts/round-trip.ts"
+    "check:testnet": "hardhat run scripts/round-trip.ts",
+    "abis": "hardhat run scripts/export-abis.ts",
+    "deploy": "hardhat run scripts/deploy.ts",
+    "verify": "hardhat run scripts/verify.ts --network bscTestnet",
+    "keeper": "node scripts/keeper.ts",
+    "round": "node scripts/round.ts"
   },
   "dependencies": {
     "@fhevm/solidity": "0.14.9",

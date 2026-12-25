@@ -13,6 +13,7 @@ These are the contracts behind Bourse. They run on BNB Chain with Zama's FHEVM.
 | `venue/OracleVenue` | Trades test dollars for stock at the board price plus a public spread. |
 | `trading/BuyBatcher`, `trading/SellBatcher` | Collect encrypted orders for one asset and trade them together, so that only the total is public. |
 | `trading/PlanVault` | Holds the encrypted budgets of plans, and places their orders on schedule. |
+| `access/GasDrip` | Gives a new investor a little tBNB, once a day at most. |
 | `checks/FHECounter` | A small counter that proves encryption works on a chain. |
 
 ## Run it
@@ -29,6 +30,18 @@ npm run typecheck
 npm run check:relayer # BSC testnet without a funded key: encryption, a permit and deployment costs
 npm run check:testnet # BSC testnet with DEPLOYER_PRIVATE_KEY: deploy, encrypt, add and decrypt
 ```
+
+## Deploy it
+
+1. **Keys:** in the main folder, run `npm run keys`. It makes the keeper, attester and gas keys, and sends them straight to GitHub and Cloudflare. Only their public addresses are saved, in `deployments/roles.json`.
+2. **Deployer:** fund a new wallet with about 0.05 tBNB, and set its key as `DEPLOYER_PRIVATE_KEY`.
+3. **Contracts:** run `npm run deploy` here. If it stops halfway, run it again and it carries on. It writes every address to `deployments/bscTestnet.json`, which the website, the docs and the keeper read.
+4. **Source code:** run `npm run verify`. Sourcify needs no key, and `ETHERSCAN_API_KEY` adds BscScan.
+5. **Website:** commit the two files in `deployments/`, then deploy the site again so that its server functions have the addresses.
+6. **Check:** run `npm run round`. Three new investors go through every flow.
+7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due and settles batches. `npm run keeper` does one visit by hand.
+
+After changing a contract, run `npm run abis` to update `abi.ts`.
 
 Never put a key in a file. In a Codespace, add `DEPLOYER_PRIVATE_KEY` as a Codespaces secret. `BSC_TESTNET_RPC_URL` and `SEPOLIA_RPC_URL` are optional.
 
