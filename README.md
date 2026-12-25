@@ -4,6 +4,7 @@
 
 - **Live app:** https://usebourse.pages.dev
 - **Docs:** https://usebourse.pages.dev/docs/
+- **Legal:** [privacy policy](https://usebourse.pages.dev/privacy/) and [terms of service](https://usebourse.pages.dev/terms/)
 - **Network:** BNB Chain testnet (chain 97), with test money and test copies of the stocks
 
 ![The Bourse screen "This is what other people see", with a person's real amounts on the left and the codes that everybody else finds on the right](.github/images/what-others-see.png)

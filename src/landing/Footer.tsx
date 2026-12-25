@@ -18,6 +18,8 @@ export function Footer() {
         <nav aria-label="Footer"><ul className="footer__links">
           {navItems.map((i) => <li key={i.href}><a className="link" href={i.href}>{i.label}</a></li>)}
           <li><a className="link" href="/design/">Design system</a></li>
+          <li><a className="link" href="/privacy/">Privacy policy</a></li>
+          <li><a className="link" href="/terms/">Terms of service</a></li>
         </ul></nav>
       </div>
       <div className="footer__out"><ul className="container">

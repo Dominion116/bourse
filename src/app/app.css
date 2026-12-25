@@ -10,6 +10,8 @@
 
 /* ---------- Forms ---------- */
 .form { display: grid; gap: 20px; }
+.legal { font-size: 0.8125rem; line-height: 20px; }
+.legal a { color: var(--color-ink-strong); text-decoration: underline; text-underline-offset: 3px; }
 .renew { display: grid; gap: 24px; max-width: 560px; }
 .page > .problem { margin-block-end: 20px; }
 .page > .problem a { color: var(--color-ink-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

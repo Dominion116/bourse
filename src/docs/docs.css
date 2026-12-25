@@ -9,6 +9,8 @@
 .docs section { display: grid; gap: 16px; width: 100%; }
 .docs section > p, .docs__steps, .docs__list { max-width: 65ch; }
 .docs h2 { font-size: var(--text-headline); line-height: 1.15; letter-spacing: -0.025em; }
+.docs h3 { margin-block-start: 8px; font-size: 1.0625rem; line-height: 1.4; }
+.docs__out { text-decoration: underline; text-underline-offset: 3px; }
 .docs strong { font-weight: 600; color: var(--color-ink-strong); }
 .docs .note { padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-band); color: var(--color-on-band); }
 .docs__steps { display: grid; gap: 0; counter-reset: step; }
@@ -23,6 +25,8 @@
 .docs__contracts tbody th { width: 26%; font-weight: 600; color: var(--color-ink-strong); overflow-wrap: anywhere; }
 .docs__contracts td:last-child { white-space: nowrap; }
 .docs__foot { display: flex; align-items: center; gap: 20px; padding-block: 32px calc(32px + env(safe-area-inset-bottom)); font-size: var(--text-sm); }
+.docs__footlinks { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.docs__footlinks a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-strong); font-weight: 500; }
 .docs__foot svg { flex: none; color: var(--color-ink-strong); }
 @media (min-width: 1024px) {
   .docs__grid { grid-template-columns: 220px minmax(0, 1fr); gap: 80px; align-items: start; }

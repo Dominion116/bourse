@@ -169,7 +169,7 @@ export function Onboarding({ account }: { account: Account }) {
         <ol className="steps" aria-label="Opening your account">
           {STEPS.map((s, i) => <li key={s} data-state={i < step ? 'done' : i === step ? 'now' : 'next'} aria-current={i === step ? 'step' : undefined}><span>{s}</span>{i < step && <span className="sr-only"> is done.</span>}</li>)}
         </ol>
-        <div className="onboard__body">{step === 0 ? <SignIn /> : step === 1 ? <Identity renewing={account.onboarded ? 'late' : undefined} /> : <Money />}</div>
+        <div className="onboard__body">{step === 0 ? <><SignIn /><p className="subtle legal">By opening an account, you agree to our <a href="/terms/">terms of service</a>. Our <a href="/privacy/">privacy policy</a> explains how we treat your information.</p></> : step === 1 ? <Identity renewing={account.onboarded ? 'late' : undefined} /> : <Money />}</div>
       </div>
       <aside className="onboard__side" aria-label="About this step">
         <div className="onboard__picture" key={step}>{SIDES[step].picture}</div>
