@@ -1,6 +1,7 @@
 import { Accordion } from '../components/Accordion';
 import { Band } from '../components/Band';
 import { Nav } from '../components/Nav';
+import { StickyCta } from '../components/StickyCta';
 import { ViewSlider } from '../components/ViewSlider';
 import { Facts } from './Facts';
 import { Footer } from './Footer';
@@ -36,6 +37,7 @@ export function Landing() {
       </main>
       <Band lines={footerLines} />
       <Footer />
+      <StickyCta href={APP_URL}>Start investing</StickyCta>
     </>
   );
 }

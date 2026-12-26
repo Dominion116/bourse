@@ -58,7 +58,7 @@ export function Hero({ band }: { band: ReactNode }) {
         <h1 id="hero-title" className="hero__word display" aria-label="Bourse">
           {[...'Bourse'].map((letter, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as CSSProperties}>{letter}</span>)}
         </h1>
-        <a className="btn hero__cta" href={APP_URL}>Start investing</a>
+        <a className="btn hero__cta" data-cta href={APP_URL}>Start investing</a>
       </div>
       <div ref={phones} className="hero__phones">
         <div className="hero__phone hero__phone--b"><div><Phone decorative><AssetScreen /></Phone></div></div>

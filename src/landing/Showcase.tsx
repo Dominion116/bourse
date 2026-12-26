@@ -19,7 +19,7 @@ export function Showcase() {
       id: 'app-stock', eyebrow: 'You follow a stock', title: 'The price is public, and your position is not.',
       body: 'Everyone sees the same chart. The number of shares you hold is decrypted on your own device, so it appears on your screen and nowhere else.',
       label: 'An example stock page', screen: <AssetScreen interactive />,
-      extra: <a className="btn" href={APP_URL}>Start investing</a>,
+      extra: <a className="btn" data-cta href={APP_URL}>Start investing</a>,
     },
     {
       id: 'app-order', eyebrow: 'You place an order', title: 'You type an amount, and we never learn it.',

@@ -1,0 +1,5 @@
+.missing { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: calc(100svh - var(--nav-h)); padding-block: 32px 64px; text-align: center; }
+.missing__code { display: flex; align-items: center; gap: 0.06em; font-size: clamp(8rem, 4rem + 20vw, 18rem); line-height: 1; }
+.missing__code .coin { width: 0.86em; height: 0.86em; }
+.missing__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-block-start: 16px; }
+@media (max-width: 479px) { .missing__links, .missing__links .btn { width: 100%; } }

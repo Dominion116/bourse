@@ -95,7 +95,5 @@ const SECTIONS: Section[] = [
 ];
 
 export const Docs = () => (
-  <LongPage title="How Bourse keeps your amounts to yourself." lede="This explains what is encrypted, what is public, and where the limits are." sections={SECTIONS}>
-    <a className="btn" href={APP_URL}>Open the app</a>
-  </LongPage>
+  <LongPage invite="Open the app" title="How Bourse keeps your amounts to yourself." lede="This explains what is encrypted, what is public, and where the limits are." sections={SECTIONS} />
 );
