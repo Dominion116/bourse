@@ -4,12 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F4F4F4" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Bourse: your account</title>
     <meta name="description" content="Open a Bourse account and see your portfolio, which only you can read." />
+    <style>
+      .opening { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 100svh; padding: 24px; box-sizing: border-box; background: #f4f4f4; color: #2e2e2e; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+      .opening p { margin: 0; }
+      .opening svg { fill: #0b0b0b; }
+      .opening__slow { visibility: hidden; animation: opening-slow 10s step-end forwards; }
+      @keyframes opening-slow { to { visibility: visible; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .opening circle { animation: opening-coin 1.4s ease-in-out infinite; transform-origin: 20.5px 20.5px; }
+        @keyframes opening-coin { 50% { transform: scaleX(0.15); } }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- This shows while the app downloads. The app replaces it. -->
+      <div class="opening" role="status">
+        <svg viewBox="0 0 32 32" width="48" height="48" aria-hidden="true"><path d="M7 7h7v18H7zM15.5 7h4.75a4.25 4.25 0 0 1 0 8.5H15.5z" /><circle cx="20.5" cy="20.5" r="4.5" /></svg>
+        <p>Bourse is opening.</p>
+        <p class="opening__slow">This is taking longer than usual. Check your connection, and then <a href="">load the page again</a>.</p>
+      </div>
+    </div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

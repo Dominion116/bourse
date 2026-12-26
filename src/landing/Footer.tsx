@@ -11,7 +11,7 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="footer" data-theme="dark" data-nav-dark>
+    <footer data-cta className="footer" data-theme="dark" data-nav-dark>
       <div className="container footer__top">
         <Mark size={40} />
         <p className="footer__line">What you own is nobody else’s news.</p>

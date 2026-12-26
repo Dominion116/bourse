@@ -188,3 +188,11 @@
   .nav__links { gap: 0; }
   .nav__links .nav__item { padding-inline: 6px; font-size: 0.8125rem; }
 }
+
+/* The main action on phones, once the page's own button is out of sight. */
+.sticky-cta { display: none; }
+@media (max-width: 639px) {
+  .sticky-cta { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: var(--z-raised); display: block; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--color-canvas); border-block-start: 1px solid var(--color-hairline); visibility: hidden; translate: 0 100%; transition: translate var(--dur-base) var(--ease-out), visibility 0s var(--dur-base); }
+  .sticky-cta[data-shown='true'] { visibility: visible; translate: 0 0; transition-delay: 0s; }
+  .sticky-cta .btn { width: 100%; }
+}
