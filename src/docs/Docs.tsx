@@ -7,6 +7,7 @@ const SECTIONS: Section[] = [
   {
     id: 'start', title: 'What Bourse is', body: <>
       <p>Bourse is an app for investing in tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances and order sizes are encrypted with Zama’s FHEVM, which lets a contract do sums on numbers it cannot read.</p>
+      <p>Many retail investors in Africa and Asia want US stocks and Treasuries, but they cannot open a US brokerage account. Tokenized stocks give them a way in, but every purchase from a wallet is public. Bourse keeps that way in and hides the amounts.</p>
       <p>Everything here is built for BNB Chain testnet, which is chain 97. The stocks are test copies, the dollars are test money, and neither has any real value.</p>
       {!deployed && <p className="note">The app is a preview today. It uses example data in your browser, and it does not send anything to the chain yet.</p>}
     </>,
