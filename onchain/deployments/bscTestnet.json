@@ -1,1 +1,251 @@
-{ "chainId": 97, "startBlock": 0, "entries": {} }
+{
+  "chainId": 97,
+  "startBlock": 150898417,
+  "entries": {
+    "MockUSD": {
+      "contract": "MockUSD",
+      "address": "0x5273cfba35a191b20d0d90e621f8670a695fb3b1",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072"
+      ]
+    },
+    "AccountHistory": {
+      "contract": "AccountHistory",
+      "address": "0xe60d97cbbbf99ce3bc17a436ed9eb57c3b3ac7c3",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072"
+      ]
+    },
+    "ConfidentialUSD": {
+      "contract": "ConfidentialUSD",
+      "address": "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+      "args": [
+        "0x5273cfba35a191b20d0d90e621f8670a695fb3b1",
+        "0xe60d97cbbbf99ce3bc17a436ed9eb57c3b3ac7c3",
+        ""
+      ]
+    },
+    "IdentityRegistry": {
+      "contract": "IdentityRegistry",
+      "address": "0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0x7C6dd8D36aac7180cE6bED100Cdccc25C2e710AB"
+      ]
+    },
+    "PriceBoard": {
+      "contract": "PriceBoard",
+      "address": "0x157cbdd9074930a39e07e3fa8f4a042ceaa13de8",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0x8A48900FF11d0d47b510c1d686543f6946387A9f"
+      ]
+    },
+    "OracleVenue": {
+      "contract": "OracleVenue",
+      "address": "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0x5273cfba35a191b20d0d90e621f8670a695fb3b1",
+        "0x157cbdd9074930a39e07e3fa8f4a042ceaa13de8",
+        10
+      ]
+    },
+    "PlanVault": {
+      "contract": "PlanVault",
+      "address": "0x2266461af2ceed3b87709f34ec136de841791f03",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440"
+      ]
+    },
+    "TestIssuer": {
+      "contract": "TestIssuer",
+      "address": "0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0x5273cfba35a191b20d0d90e621f8670a695fb3b1"
+      ]
+    },
+    "GasDrip": {
+      "contract": "GasDrip",
+      "address": "0x27f29e854b8374d9cb7404ea0701160771e5f3ce",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0x5159B092d89F382809B49cdf2518232a0c2A1BdF"
+      ]
+    },
+    "NVDAon.stock": {
+      "contract": "MockStock",
+      "address": "0xa0949e65a78171e5ae637f589ba58d9b3d0fc81b",
+      "args": [
+        "NVIDIA (testnet mock)",
+        "NVDAon",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078"
+      ]
+    },
+    "NVDAon.asset": {
+      "contract": "BourseAsset",
+      "address": "0x9c675d82c24a6da7afe8d6caca8376b78647d299",
+      "args": [
+        "0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20",
+        "0xa0949e65a78171e5ae637f589ba58d9b3d0fc81b",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e",
+        "Confidential NVIDIA (testnet mock)",
+        "cNVDAon",
+        ""
+      ]
+    },
+    "NVDAon.buy": {
+      "contract": "BuyBatcher",
+      "address": "0x9deb208515bb3a9f2c5bb94136aedd42e3709ef3",
+      "args": [
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x9c675d82c24a6da7afe8d6caca8376b78647d299",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        "0x2266461af2ceed3b87709f34ec136de841791f03",
+        180
+      ]
+    },
+    "NVDAon.sell": {
+      "contract": "SellBatcher",
+      "address": "0xd022e7f757b26f05137f19d608fb196b5de0c1d0",
+      "args": [
+        "0x9c675d82c24a6da7afe8d6caca8376b78647d299",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        180
+      ]
+    },
+    "AAPLon.stock": {
+      "contract": "MockStock",
+      "address": "0x7e5c3f0fe2d21da27d26977d4aec574afd36c3d6",
+      "args": [
+        "Apple (testnet mock)",
+        "AAPLon",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078"
+      ]
+    },
+    "AAPLon.asset": {
+      "contract": "BourseAsset",
+      "address": "0xb1307f5173864e352aaf445f07d1ad868e55075b",
+      "args": [
+        "0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20",
+        "0x7e5c3f0fe2d21da27d26977d4aec574afd36c3d6",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e",
+        "Confidential Apple (testnet mock)",
+        "cAAPLon",
+        ""
+      ]
+    },
+    "AAPLon.buy": {
+      "contract": "BuyBatcher",
+      "address": "0x765345fe5637ff296669eee86829f4a65aa2a984",
+      "args": [
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xb1307f5173864e352aaf445f07d1ad868e55075b",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        "0x2266461af2ceed3b87709f34ec136de841791f03",
+        180
+      ]
+    },
+    "AAPLon.sell": {
+      "contract": "SellBatcher",
+      "address": "0xf7d40845471cea9e2b672a83d0e47e737540a279",
+      "args": [
+        "0xb1307f5173864e352aaf445f07d1ad868e55075b",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        180
+      ]
+    },
+    "TSLAon.stock": {
+      "contract": "MockStock",
+      "address": "0x6eb02b6dee27429202ae117fa10d931ececc5788",
+      "args": [
+        "Tesla (testnet mock)",
+        "TSLAon",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078"
+      ]
+    },
+    "TSLAon.asset": {
+      "contract": "BourseAsset",
+      "address": "0xb8035a3894f828113bc17686524f0c46198d2092",
+      "args": [
+        "0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20",
+        "0x6eb02b6dee27429202ae117fa10d931ececc5788",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e",
+        "Confidential Tesla (testnet mock)",
+        "cTSLAon",
+        ""
+      ]
+    },
+    "TSLAon.buy": {
+      "contract": "BuyBatcher",
+      "address": "0xcce4f8c46c41d1ef3af6c1227b22904c69a2e435",
+      "args": [
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xb8035a3894f828113bc17686524f0c46198d2092",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        "0x2266461af2ceed3b87709f34ec136de841791f03",
+        180
+      ]
+    },
+    "TSLAon.sell": {
+      "contract": "SellBatcher",
+      "address": "0x7a51764d1962b54082177f73dba99ea4bdc3b11d",
+      "args": [
+        "0xb8035a3894f828113bc17686524f0c46198d2092",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        180
+      ]
+    },
+    "TBILL.stock": {
+      "contract": "MockStock",
+      "address": "0xdb03649d7167cef786c28e91fbe6df3a284a435b",
+      "args": [
+        "US Treasury bills (testnet mock)",
+        "TBILL",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078"
+      ]
+    },
+    "TBILL.asset": {
+      "contract": "BourseAsset",
+      "address": "0x27301327c319222f896de78518e26ef50c88a541",
+      "args": [
+        "0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20",
+        "0xdb03649d7167cef786c28e91fbe6df3a284a435b",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e",
+        "Confidential US Treasury bills (testnet mock)",
+        "cTBILL",
+        ""
+      ]
+    },
+    "TBILL.buy": {
+      "contract": "BuyBatcher",
+      "address": "0x13aa92e6d3e472385c78c11fcd22dc8b522ac6cb",
+      "args": [
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x27301327c319222f896de78518e26ef50c88a541",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        "0x2266461af2ceed3b87709f34ec136de841791f03",
+        180
+      ]
+    },
+    "TBILL.sell": {
+      "contract": "SellBatcher",
+      "address": "0xc6872b64f9d8d115513ee4004d05f97bb84a8154",
+      "args": [
+        "0x27301327c319222f896de78518e26ef50c88a541",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
+        180
+      ]
+    }
+  }
+}

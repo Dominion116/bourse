@@ -12,7 +12,24 @@
 ## Contracts
 
 <!-- contracts:start -->
-The contracts are not deployed yet. This table fills in when they are.
+| Contract | What it does | Address |
+|---|---|---|
+| MockUSD | The test dollar | [`0x5273…b3b1`](https://testnet.bscscan.com/address/0x5273cfba35a191b20d0d90e621f8670a695fb3b1) |
+| ConfidentialUSD | Encrypted cash (cUSD) | [`0xf0ba…8440`](https://testnet.bscscan.com/address/0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440) |
+| IdentityRegistry | Who has passed the identity check | [`0x897b…ce9e`](https://testnet.bscscan.com/address/0x897b2a14e902f42af4cdc6cbd31c32d845f0ce9e) |
+| PriceBoard | Public prices | [`0x157c…3de8`](https://testnet.bscscan.com/address/0x157cbdd9074930a39e07e3fa8f4a042ceaa13de8) |
+| OracleVenue | Trades a whole batch | [`0xbcaf…b078`](https://testnet.bscscan.com/address/0xbcafbd23a8bbf284bbdafbc78537fc696cecb078) |
+| PlanVault | Encrypted budgets of plans | [`0x2266…1f03`](https://testnet.bscscan.com/address/0x2266461af2ceed3b87709f34ec136de841791f03) |
+| AccountHistory | The encrypted history of each account | [`0xe60d…c7c3`](https://testnet.bscscan.com/address/0xe60d97cbbbf99ce3bc17a436ed9eb57c3b3ac7c3) |
+| TestIssuer | Announces test dividends | [`0x3fc9…ae20`](https://testnet.bscscan.com/address/0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20) |
+| GasDrip | tBNB for network fees | [`0x27f2…f3ce`](https://testnet.bscscan.com/address/0x27f29e854b8374d9cb7404ea0701160771e5f3ce) |
+
+| Asset | Encrypted shares | Buy batches | Sell batches | Test stock |
+|---|---|---|---|---|
+| NVDAon | [`0x9c67…d299`](https://testnet.bscscan.com/address/0x9c675d82c24a6da7afe8d6caca8376b78647d299) | [`0x9deb…9ef3`](https://testnet.bscscan.com/address/0x9deb208515bb3a9f2c5bb94136aedd42e3709ef3) | [`0xd022…c1d0`](https://testnet.bscscan.com/address/0xd022e7f757b26f05137f19d608fb196b5de0c1d0) | [`0xa094…c81b`](https://testnet.bscscan.com/address/0xa0949e65a78171e5ae637f589ba58d9b3d0fc81b) |
+| AAPLon | [`0xb130…075b`](https://testnet.bscscan.com/address/0xb1307f5173864e352aaf445f07d1ad868e55075b) | [`0x7653…a984`](https://testnet.bscscan.com/address/0x765345fe5637ff296669eee86829f4a65aa2a984) | [`0xf7d4…a279`](https://testnet.bscscan.com/address/0xf7d40845471cea9e2b672a83d0e47e737540a279) | [`0x7e5c…c3d6`](https://testnet.bscscan.com/address/0x7e5c3f0fe2d21da27d26977d4aec574afd36c3d6) |
+| TSLAon | [`0xb803…2092`](https://testnet.bscscan.com/address/0xb8035a3894f828113bc17686524f0c46198d2092) | [`0xcce4…e435`](https://testnet.bscscan.com/address/0xcce4f8c46c41d1ef3af6c1227b22904c69a2e435) | [`0x7a51…b11d`](https://testnet.bscscan.com/address/0x7a51764d1962b54082177f73dba99ea4bdc3b11d) | [`0x6eb0…5788`](https://testnet.bscscan.com/address/0x6eb02b6dee27429202ae117fa10d931ececc5788) |
+| TBILL | [`0x2730…a541`](https://testnet.bscscan.com/address/0x27301327c319222f896de78518e26ef50c88a541) | [`0x13aa…c6cb`](https://testnet.bscscan.com/address/0x13aa92e6d3e472385c78c11fcd22dc8b522ac6cb) | [`0xc687…8154`](https://testnet.bscscan.com/address/0xc6872b64f9d8d115513ee4004d05f97bb84a8154) | [`0xdb03…435b`](https://testnet.bscscan.com/address/0xdb03649d7167cef786c28e91fbe6df3a284a435b) |
 <!-- contracts:end -->
 
 ## The problem

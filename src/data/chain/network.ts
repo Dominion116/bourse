@@ -1,8 +1,8 @@
 import { createPublicClient, fallback, http } from 'viem';
 import { bscTestnet } from 'viem/chains';
 
-/** Public nodes that a browser may use. The second one answers when the first one can't. */
-const NODES = ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545'];
+/** Public nodes that a browser may use. The second one answers when the first one can't, but not when the first refuses a transaction. */
+const NODES = ['https://bsc-testnet.bnbchain.org', 'https://bsc-testnet-rpc.publicnode.com'];
 export const SEPOLIA_NODE = 'https://ethereum-sepolia-rpc.publicnode.com';
 export const SCAN = 'https://testnet.bscscan.com';
 

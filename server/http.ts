@@ -34,7 +34,7 @@ export function accountFrom(secret: string | undefined) {
 }
 
 export function connect(env: Env) {
-  const transport = http(env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com');
+  const transport = http(env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org');
   const chain: Chain = { client: createPublicClient({ chain: bscTestnet, transport }) as unknown as Chain['client'], confirmations: 1 };
   return { chain, walletFor: (account: NonNullable<ReturnType<typeof accountFrom>>): Wallet => createWalletClient({ account, chain: bscTestnet, transport }) };
 }
