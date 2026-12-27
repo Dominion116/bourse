@@ -5,7 +5,8 @@ import type { FromWorker, Jobs, ToWorker } from './secrets.worker';
 
 /** Zama decrypts at most 2,048 bits at a time, which is 32 of our 64-bit amounts. */
 const AT_ONCE = 32;
-const KEY = 'bourse-permit';
+/** The number changes whenever the list of contracts does, because an older permit does not cover a new one. */
+const KEY = 'bourse-permit-2';
 type Permit = Awaited<ReturnType<Jobs['permit']>>;
 type Kept = { user: Address; until: number; permit: Permit };
 

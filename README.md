@@ -18,7 +18,7 @@
 
 </div>
 
-Bourse is an investing app for tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances, order sizes, dividends and plans stay encrypted onchain with [Zama's FHEVM](https://docs.zama.org/), which lets a contract do sums on numbers it cannot read. Prices and rules are public.
+Bourse is an investing app for tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances, order sizes, limit prices, dividends and plans stay encrypted onchain with [Zama's FHEVM](https://docs.zama.org/), which lets a contract do sums on numbers it cannot read. Prices and rules are public.
 
 ## Why it exists
 
@@ -35,6 +35,7 @@ Bourse keeps the convenience and removes the exposure. This is one real testnet 
 - **Private portfolio:** your browser decrypts your balances for you, and nobody else can read them.
 - **Private orders:** your browser encrypts each order, which then settles in a batch with other people's orders.
 - **Private dividends:** the dividend for each share is public, and what it adds up to for you is encrypted.
+- **Limit orders:** you can buy or sell at a price you choose, and both that price and the amount stay encrypted while the order waits.
 - **Plans:** you can invest on a schedule, with an encrypted amount and a budget that the plan can never exceed.
 - **Sharing:** you can let one accountant read your balances, dividends and order sizes, and stop at any time.
 - **Statements:** you can export a CSV file that is built on your device.
@@ -79,6 +80,7 @@ To look around without an account, open the [app with example data](https://useb
 | The size of each order | You, and your accountant while you share | That your address joined a batch for that asset |
 | Your dividends | You, and your accountant if you share | The dividend for each share |
 | Your plans | Only you | That a plan exists and when it runs |
+| Your limit orders | Only you | That one exists, for which asset, when it is checked and when it ends |
 | The money you add | Everyone | The amount, as it arrives. It is encrypted after that |
 | The total of a batch | Everyone, once it settles | The total, which is needed to trade |
 | The total held in an asset | Everyone | The sum of what all investors hold |
@@ -114,9 +116,19 @@ sequenceDiagram
 
 Anyone can settle a batch that is ready. A keeper can do it for people who leave, so an order never depends on somebody staying on the page. If a closed batch cannot trade within an hour, it is canceled and everyone can take their money back.
 
+### How a limit order hides its price
+
+A limit order stores an encrypted price and an encrypted amount, and the money stays in your account. After the public price changes, the keeper asks the `LimitOrders` contract to check it:
+
+1. The contract compares the public price with your encrypted limit, and the answer is encrypted as well.
+2. `FHE.select` picks your whole amount if the price is right, and an encrypted zero if it is not.
+3. Whichever it picked joins the open batch, so both outcomes look the same onchain.
+
+The limit starts the order, but it does not guarantee a price, because the batch trades a few minutes later. A check that is alone in its batch gives its outcome away through the public total, so the keeper checks orders together and holds a lone one back for up to six hours. Only the keeper and the owner of an order can check it. Otherwise, anyone could test one order over and over until they knew its limit.
+
 ## Contracts
 
-All 25 contracts run on BNB Chain testnet (chain 97), and their source code is verified on BscScan and Sourcify. The [contracts guide](onchain/README.md) explains what each one does.
+All 26 contracts run on BNB Chain testnet (chain 97), and their source code is verified on BscScan and Sourcify. The [contracts guide](onchain/README.md) explains what each one does.
 
 <!-- contracts:start -->
 | Contract | What it does | Address |
@@ -127,6 +139,7 @@ All 25 contracts run on BNB Chain testnet (chain 97), and their source code is v
 | PriceBoard | Public prices | [`0x157c…3de8`](https://testnet.bscscan.com/address/0x157cbdd9074930a39e07e3fa8f4a042ceaa13de8) |
 | OracleVenue | Trades a whole batch | [`0xbcaf…b078`](https://testnet.bscscan.com/address/0xbcafbd23a8bbf284bbdafbc78537fc696cecb078) |
 | PlanVault | Encrypted budgets of plans | [`0x2266…1f03`](https://testnet.bscscan.com/address/0x2266461af2ceed3b87709f34ec136de841791f03) |
+| LimitOrders | Orders that wait for a hidden price | [`0x7050…307a`](https://testnet.bscscan.com/address/0x70503f00c1126fb1d7034c102b61e344ce88307a) |
 | AccountHistory | The encrypted history of each account | [`0xe60d…c7c3`](https://testnet.bscscan.com/address/0xe60d97cbbbf99ce3bc17a436ed9eb57c3b3ac7c3) |
 | TestIssuer | Announces test dividends | [`0x3fc9…ae20`](https://testnet.bscscan.com/address/0x3fc9bef44b87d5245ef051876cb3bd0c0ac0ae20) |
 | GasDrip | tBNB for network fees | [`0x27f2…f3ce`](https://testnet.bscscan.com/address/0x27f29e854b8374d9cb7404ea0701160771e5f3ce) |
@@ -147,9 +160,9 @@ All 25 contracts run on BNB Chain testnet (chain 97), and their source code is v
 | App | [`src/`](src) | React, Vite, TypeScript, viem and `@fhevm/sdk`, which runs in a web worker |
 | Sign-in | [`src/data/chain/`](src/data/chain) | Privy for email, a wallet you already have, or a test user that the browser makes |
 | Server | [`functions/`](functions) | Three Cloudflare Pages functions: the identity check, tBNB for fees, and past prices |
-| Keeper | [`.github/workflows/`](.github/workflows) | A GitHub Actions job that updates prices, runs plans and settles batches. It has no special access to anyone's amounts |
+| Keeper | [`.github/workflows/`](.github/workflows) | A GitHub Actions job that updates prices, runs plans, checks limit orders and settles batches. It has no special access to anyone's amounts |
 
-**Tests:** 91 tests cover every line of the contracts, and some of them run the app's own data layer against those contracts. Each encrypted step stays under half of Zama's limits for one transaction, measured on the local mock.
+**Tests:** 102 tests cover every line of the contracts, and some of them run the app's own data layer against those contracts. Each encrypted step stays under half of Zama's limits for one transaction, measured on the local mock.
 
 ## Run it yourself
 

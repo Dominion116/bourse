@@ -1,11 +1,11 @@
 import { assets } from '../lib/sample';
-import { ONE, formatUsd, toAmount, worth } from './amount';
+import { ONE, formatUsd, reached, toAmount, worth } from './amount';
 import { worthByDay } from './ledger';
 import { buildExample, exampleClients } from './example';
 import { DAY, isoDay, priceHistory } from './prices';
 import {
   DataError, type Account, type Activity, type Amount, type Batch, type BourseData, type Client, type Dividend, type Every, type FundingStep, type Holding,
-  type NewPlan, type Order, type OrderStep, type Plan, type Portfolio, type PublicRecord, type Quote, type Session, type SettleStep, type Side,
+  type LimitCheck, type LimitOrder, type LimitStep, type NewLimit, type NewPlan, type Order, type OrderStep, type Plan, type Portfolio, type PublicRecord, type Quote, type Session, type SettleStep, type Side,
 } from './types';
 
 const KEY = 'bourse-preview';
@@ -16,13 +16,13 @@ const EVERY_NAME: Record<Every, string> = { week: 'every week', fortnight: 'ever
 type Saved = {
   session: Session | null; verified: boolean; onboarded: boolean;
   cash: Amount; holdings: Holding[]; due: { symbol: string; owed: Amount }[]; dividends: Dividend[];
-  orders: Order[]; activity: Activity[]; plans: Plan[];
+  orders: Order[]; activity: Activity[]; plans: Plan[]; limits: LimitOrder[];
   /** When the current run of batches began, for each asset and side. It moves when a batch settles early. */
   starts: Record<string, number>;
   settled: Record<string, { investors: number; total: Amount }>;
   accountant: Client | null; clients: Client[];
 };
-const blank = (): Saved => ({ session: null, verified: false, onboarded: false, cash: 0n, holdings: [], due: [], dividends: [], orders: [], activity: [], plans: [], starts: {}, settled: {}, accountant: null, clients: [] });
+const blank = (): Saved => ({ session: null, verified: false, onboarded: false, cash: 0n, holdings: [], due: [], dividends: [], orders: [], activity: [], plans: [], limits: [], starts: {}, settled: {}, accountant: null, clients: [] });
 
 const write = (saved: Saved) => JSON.stringify(saved, (_, v) => (typeof v === 'bigint' ? `${v}n` : v));
 function load(): Saved {
@@ -37,7 +37,7 @@ function load(): Saved {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
  * Two switches for trying things out:
- *   ?fail=code, wallet, identity, money, decrypt, order, settle, claim, plan or share shows that error once.
+ *   ?fail=code, wallet, identity, money, decrypt, order, settle, claim, plan, limit or share shows that error once.
  *   ?batch=alone leaves you on your own in the first batch, and ?batch=busy fills every batch.
  */
 const params = new URLSearchParams(location.search);
@@ -195,6 +195,7 @@ class PreviewData implements BourseData {
       }
       this.save({ plans: this.saved.plans.map((p) => (p.id === plan.id ? { ...p, remaining, nextRun: due } : p)), orders: [...orders.reverse(), ...this.saved.orders] });
     }
+    for (const l of this.saved.limits) if (l.state === 'waiting' && (l.checked?.at ?? l.createdAt) + KEEPER_DELAY <= now) this.compare(l.id);
     for (const id of new Set(this.saved.orders.filter((o) => o.state === 'waiting').map((o) => o.batchId))) {
       const { closesAt } = this.batch(id);
       if (closesAt + KEEPER_DELAY <= now) this.settle(id, closesAt);
@@ -284,6 +285,41 @@ class PreviewData implements BourseData {
     return remaining;
   }
 
+  /* ---------- Limit orders ---------- */
+  /** What the contract does when it checks an order. */
+  private compare(id: string): LimitCheck {
+    const now = Date.now(), limit = this.saved.limits.find((l) => l.id === id)!, { symbol, side, amount } = limit;
+    const update = (change: Partial<LimitOrder>) => this.save({ limits: this.saved.limits.map((l) => (l.id === id ? { ...l, ...change } : l)) });
+    if (limit.expiry <= now) { update({ state: 'expired' }); return 'waiting'; }
+    const price = priceOn(symbol, now), have = side === 'buy' ? this.saved.cash : this.saved.holdings.find((h) => h.symbol === symbol)?.units ?? 0n;
+    update({ checked: { at: now, price } });
+    if (!reached(side, limit.limit, price)) return 'waiting';
+    if (amount > have) return 'short';
+    const order: Order = { id: hex(8), batchId: `${symbol}|${side}|${this.startOf(symbol, side, now)}`, symbol, side, amount, placedAt: now, state: 'waiting' };
+    update({ state: 'placed' });
+    this.save({ orders: [order, ...this.saved.orders], ...(side === 'buy' ? { cash: have - amount } : { holdings: this.addUnits(symbol, -amount) }) });
+    return 'placed';
+  }
+  async decryptLimits() { this.catchUp(); return this.saved.limits; }
+  async createLimit({ days, ...order }: NewLimit, onStep: (step: LimitStep) => void) {
+    onStep('encrypting'); await wait(900);
+    maybeFail('limit', 'Your limit order was not created, and your balance has not changed. You can try again now.');
+    onStep('allowing'); await wait(700);
+    onStep('saving'); await wait(700);
+    const now = Date.now();
+    this.save({ limits: [{ ...order, id: hex(8), state: 'waiting', createdAt: now, expiry: now + days * DAY, checked: null }, ...this.saved.limits] });
+  }
+  async checkLimit(id: string) {
+    await wait(900);
+    maybeFail('limit', 'The check did not go through, and your order is still waiting. You can try again now.');
+    return this.saved.limits.find((l) => l.id === id)?.state === 'waiting' ? this.compare(id) : 'placed';
+  }
+  async endLimit(id: string) {
+    await wait(700);
+    maybeFail('limit', 'The change did not go through, and your order is as it was. You can try again now.');
+    this.save({ limits: this.saved.limits.filter((l) => l.id !== id) });
+  }
+
   /* ---------- Dividends ---------- */
   async getDividends() { return [...this.saved.dividends].sort((a, b) => b.date - a.date); }
   async claimDividends() {
@@ -318,7 +354,7 @@ class PreviewData implements BourseData {
 
   /* ---------- The public view ---------- */
   async getPublicRecord(): Promise<PublicRecord> {
-    const { session, cash, holdings, orders, activity, accountant, plans } = this.saved;
+    const { session, cash, holdings, orders, activity, accountant, plans, limits } = this.saved;
     const handle = (what: string) => handleFor(`${session?.address}|${what}`);
     const events: PublicRecord['events'] = [];
     const add = (id: string, date: number, what: string, hidden = true) => events.push({ id: `${id}${what}`, date, what, handle: hidden ? handle(id + what) : undefined });
@@ -334,6 +370,7 @@ class PreviewData implements BourseData {
     }
     for (const o of orders) if (o.state !== 'claimed') add(o.id, o.placedAt, `${o.planId ? 'A plan joined' : 'Joined'} a ${o.side} batch for c${o.symbol}`);
     for (const p of plans) add(p.id, p.nextRun, `A plan for c${p.symbol} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}`, false);
+    for (const l of limits) add(l.id, l.createdAt, `Created a limit order to ${l.side} c${l.symbol}`);
     if (accountant) add('accountant', accountant.since, `Named ${accountant.address} as an observer`, false);
     return {
       balances: [{ symbol: 'cUSD', units: cash }, ...holdings, { symbol: 'Set aside', units: BigInt(orders.length + activity.length) }].map(({ symbol, units }) => ({ symbol, handle: handle(`${symbol}|${units}`) })),

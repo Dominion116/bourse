@@ -44,9 +44,10 @@ const SECTIONS: Section[] = [
         <li>the amount of test money you add, as it arrives</li>
         <li>which batches your address joins, for which asset, and when</li>
         <li>that you have a plan, and when it runs</li>
+        <li>that you have a limit order, for which asset, when it is checked and when it ends</li>
         <li>the address of the accountant you share with</li>
       </ul>
-      <p>Your balances, order sizes, dividends and plan amounts are there too, but only in encrypted form. You can read most of them, and so can your accountant if you share. The amounts in your plans are for you alone. The <a className="link docs__out" href="/docs/#who">table in our docs</a> shows who can read what.</p>
+      <p>Your balances, order sizes, dividends, plan amounts and limit prices are there too, but only in encrypted form. You can read most of them, and so can your accountant if you share. The amounts in your plans and limit orders are for you alone. The <a className="link docs__out" href="/docs/#who">table in our docs</a> shows who can read what.</p>
       <p>Nobody can change or remove these records, and that includes us. If somebody links your address to your name, they can connect you with this activity. You can use a separate wallet for Bourse to make that harder.</p>
     </>,
   },

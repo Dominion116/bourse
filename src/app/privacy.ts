@@ -8,6 +8,7 @@ export const privacyRows: [what: string, who: string, open: string][] = [
   ['The size of each order', 'You can, and so can your accountant while you share.', 'People can see that your address joined a batch for that asset.'],
   ['Your dividends', 'You can, and so can your accountant if you share.', 'The dividend for each share is public.'],
   ['Your plans', 'Only you can read the amounts.', 'People can see that a plan exists and when it runs.'],
+  ['Your limit orders', 'Only you can read the price and the amount.', 'People can see that one exists, for which asset, when it ends and when it is checked.'],
   ['The money you add', 'Everyone can.', 'The amount is public as it arrives, and it is encrypted after that.'],
   ['The total of a batch', 'Everyone can, once it settles.', 'A batch of one would show your order, so Bourse warns you first.'],
   ['The total held in an asset', 'Everyone can.', 'It is the sum of what all investors hold, with no names or addresses.'],

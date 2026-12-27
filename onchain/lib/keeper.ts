@@ -1,4 +1,4 @@
-/** What the keeper does on every visit: updates prices, places the orders of plans that are due, and settles batches. */
+/** What the keeper does on every visit: updates prices, places the orders of plans that are due, checks limit orders, and settles batches. */
 import type { Address } from 'viem';
 import { abis } from '../abi.ts';
 import { reasonOf, send, type Chain, type Fhe, type Wallet } from './chain.ts';
@@ -6,16 +6,20 @@ import { markets, type Addresses } from './deployment.ts';
 import type { Prices } from './prices.ts';
 
 export type KeeperOptions = { chain: Chain; keeper: Wallet; fhe: Fhe; addresses: Addresses; prices: Prices; log(text: string): void };
-export type KeeperReport = { prices: number; plans: number; closed: number; settled: number; problems: string[] };
+export type KeeperReport = { prices: number; plans: number; limits: number; closed: number; settled: number; problems: string[] };
 
 /** How many recent batches to look at. An older one was settled or canceled long ago. */
 const LOOK_BACK = 25n;
 const DISPATCHED = 1;
 const REFRESH_AFTER = 6n * 3_600n;
 const MIN_MOVE_BPS = 10n;
+/** A limit order is checked at most this often, in seconds, and only after the price has changed. */
+const CHECK_EVERY = 3_600;
+/** An order that would be alone in its batch waits longer, because the batch's total would show whether it traded. */
+const CHECK_ALONE_EVERY = 6 * 3_600;
 
 export async function keep({ chain, keeper, fhe, addresses, prices, log }: KeeperOptions): Promise<KeeperReport> {
-  const { client } = chain, report: KeeperReport = { prices: 0, plans: 0, closed: 0, settled: 0, problems: [] };
+  const { client } = chain, report: KeeperReport = { prices: 0, plans: 0, limits: 0, closed: 0, settled: 0, problems: [] };
   /** One failure never stops the rest of the visit. */
   const attempt = async (what: string, work: () => Promise<void>) => { try { await work(); } catch (error) { const text = `${what}: ${reasonOf(error)}`; report.problems.push(text); log(`Problem. ${text}`); } };
   const { timestamp: now } = await client.getBlock();
@@ -47,6 +51,34 @@ export async function keep({ chain, keeper, fhe, addresses, prices, log }: Keepe
       try { await send(chain, keeper, { address: addresses.vault, abi: abis.PlanVault, functionName: 'run', args: [ids[i]] }); report.plans++; log(`Ran plan ${i}.`); }
       // An investor whose identity check has expired is not a fault. The plan waits for them.
       catch (error) { const reason = reasonOf(error); if (reason === 'NotVerified') log(`Plan ${i} waits for its investor to renew their identity check.`); else report.problems.push(`Plan ${i}: ${reason}`); }
+    }
+  });
+
+  /* ---------- Limit orders, all of one batch together, so that they hide each other ---------- */
+  await attempt('Limit orders', async () => {
+    const at = { address: addresses.limits, abi: abis.LimitOrders } as const;
+    const count = await client.readContract({ ...at, functionName: 'orderCount' });
+    const orders = await Promise.all(Array.from({ length: Number(count) }, async (_, i) => ({ id: BigInt(i), ...(await client.readContract({ ...at, functionName: 'getOrder', args: [BigInt(i)] })) })));
+    const open = orders.filter((o) => !o.ended && o.expiry > now);
+    for (const market of addresses.markets) for (const side of ['buy', 'sell'] as const) {
+      const batcher = { address: market[side], abi: abis.BuyBatcher } as const, here = open.filter((o) => o.batcher.toLowerCase() === market[side].toLowerCase());
+      if (!here.length) continue;
+      // Without a fresh price nothing can be compared, and the prices above have already reported why.
+      const price = await client.readContract({ address: addresses.board, abi: abis.PriceBoard, functionName: 'priceOf', args: [market.stock] }).catch(() => null);
+      if (price === null) continue;
+      const due = here.filter((o) => o.checkedPrice !== price && (!o.checkedAt || now >= o.checkedAt + CHECK_EVERY));
+      const batch = await client.readContract({ ...batcher, functionName: 'currentBatchId' });
+      const [{ investors }, joined] = await Promise.all([
+        client.readContract({ ...batcher, functionName: 'batchInfo', args: [batch] }),
+        Promise.all(due.map((o) => client.readContract({ ...batcher, functionName: 'hasJoined', args: [batch, o.investor] }))),
+      ]);
+      const company = investors + new Set(due.filter((_, i) => !joined[i]).map((o) => o.investor)).size >= 2;
+      for (const o of due) {
+        if (!company && now < (o.checkedAt || o.createdAt) + CHECK_ALONE_EVERY) continue;
+        try { await send(chain, keeper, { ...at, functionName: 'check', args: [o.id] }); report.limits++; log(`Checked limit order ${o.id}.`); }
+        // The investor can put both of these right, and the order waits until they do.
+        catch (error) { const reason = reasonOf(error); if (reason === 'NotVerified' || reason === 'ERC7984UnauthorizedSpender') log(`Limit order ${o.id} waits for its investor (${reason}).`); else report.problems.push(`Limit order ${o.id}: ${reason}`); }
+      }
     }
   });
 

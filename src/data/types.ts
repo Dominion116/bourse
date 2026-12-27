@@ -64,6 +64,21 @@ export type Every = 'week' | 'fortnight' | 'month';
 export type Plan = { id: string; symbol: string; every: Every; amount: Amount; remaining: Amount; nextRun: number; paused: boolean };
 export type NewPlan = { symbol: string; every: Every; amount: Amount; budget: Amount };
 
+/** An order that waits for a price. The price and the amount are encrypted, and nothing leaves the account until it is placed. */
+export type LimitOrder = {
+  id: string; symbol: string; side: Side; limit: Amount;
+  /** Dollars for a buy, units for a sale. */
+  amount: Amount;
+  state: 'waiting' | 'placed' | 'expired';
+  createdAt: number; expiry: number;
+  /** The last time it was compared with the price, which anybody can see. */
+  checked: { at: number; price: Amount } | null;
+};
+export type NewLimit = { symbol: string; side: Side; limit: Amount; amount: Amount; days: number };
+export type LimitStep = 'encrypting' | 'allowing' | 'saving';
+/** `short` means that the price was right, but the account held less than the order needs. */
+export type LimitCheck = 'placed' | 'waiting' | 'short';
+
 /** The rate of a dividend is public. What each investor is owed is not. */
 export type Dividend = { symbol: string; rate: Amount; date: number };
 
@@ -129,6 +144,13 @@ export interface BourseData {
   topUpPlan(planId: string, amount: Amount): Promise<void>;
   /** Returns the whole unspent budget to cash and ends the plan. */
   endPlan(planId: string): Promise<Amount>;
+
+  /** Limit orders that have not been removed, newest first. */
+  decryptLimits(): Promise<LimitOrder[]>;
+  createLimit(order: NewLimit, onStep: (step: LimitStep) => void): Promise<void>;
+  /** Compares an order with the price now, instead of waiting for Bourse to do it. */
+  checkLimit(id: string): Promise<LimitCheck>;
+  endLimit(id: string): Promise<void>;
 
   getDividends(): Promise<Dividend[]>;
   claimDividends(): Promise<Amount>;

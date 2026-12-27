@@ -8,7 +8,7 @@ const link = (key) => { const { address } = entries[key]; return `[\`${address.s
 
 const single = [
   ['MockUSD', 'The test dollar'], ['ConfidentialUSD', 'Encrypted cash (cUSD)'], ['IdentityRegistry', 'Who has passed the identity check'], ['PriceBoard', 'Public prices'], ['OracleVenue', 'Trades a whole batch'],
-  ['PlanVault', 'Encrypted budgets of plans'], ['AccountHistory', 'The encrypted history of each account'], ['TestIssuer', 'Announces test dividends'], ['GasDrip', 'tBNB for network fees'],
+  ['PlanVault', 'Encrypted budgets of plans'], ['LimitOrders', 'Orders that wait for a hidden price'], ['AccountHistory', 'The encrypted history of each account'], ['TestIssuer', 'Announces test dividends'], ['GasDrip', 'tBNB for network fees'],
 ];
 const table = !isDeployed(deployment) ? 'The contracts are not deployed yet. This table fills in when they are.' : [
   '| Contract | What it does | Address |', '|---|---|---|', ...single.map(([key, job]) => `| ${key} | ${job} | ${link(key)} |`), '',

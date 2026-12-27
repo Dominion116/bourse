@@ -14,6 +14,9 @@ const MEANING: Record<string, string> = {
   NothingOwed: 'You have no dividends to claim right now.',
   TooEarly: 'Somebody announced a dividend a moment ago. The next one can come five minutes after it.',
   PlanHasEnded: 'This plan has already ended.',
+  OrderIsOver: 'This limit order has already ended.',
+  InvalidExpiry: 'The clock on this device seems to be wrong, so the last day could not be set. Correct it, and then try again.',
+  ERC7984UnauthorizedSpender: 'Your permission for limit orders has run out, so nothing was sent. Remove this order and create it again.',
   ZeroDeposits: 'There is nothing left to collect from this batch.',
 };
 

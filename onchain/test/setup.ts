@@ -26,6 +26,7 @@ export async function setup() {
   const tsla = await viem.deployContract('MockStock', ['Tesla (testnet mock)', 'TSLAon', venue.address]);
   const fund = await viem.deployContract('MockStock', ['US Treasury bills (testnet mock)', 'TBILL', venue.address]);
   const vault = await viem.deployContract('PlanVault', [at(owner), cash.address]);
+  const limits = await viem.deployContract('LimitOrders', [at(owner), cash.address, board.address]);
   for (const writer of [cash, vault]) await history.write.addWriter([writer.address]);
 
   /** Deploys the encrypted shares of a stock and the two batchers that trade them. */
@@ -36,6 +37,7 @@ export async function setup() {
     for (const contract of [buy, sell]) await registry.write.setSystemContract([contract.address, true]);
     for (const writer of [token, buy, sell]) await history.write.addWriter([writer.address]);
     await vault.write.addBatcher([buy.address]);
+    for (const contract of [buy, sell]) await limits.write.addBatcher([contract.address]);
     return { asset: token, buy, sell };
   };
   const { asset, buy, sell } = await openMarket(nvda, 'NVDAon');
@@ -112,7 +114,7 @@ export async function setup() {
   };
 
   return {
-    vault, buy, sell, openMarket, giveCash, cashOf, sharesOf, as, order, proofFor, settle, declare,
+    vault, limits, buy, sell, openMarket, giveCash, cashOf, sharesOf, as, order, proofFor, settle, declare,
     ...connection, owner, keeper, attester, alice, bob, carol, accountant, stranger, at,
     usd, cash, history, registry, board, venue, nvda, tsla, fund, asset, now, attest, verify, encrypt, decrypt, giveShares,
   };

@@ -21,7 +21,7 @@ export type Entry = { contract: string; address: Address; args: (string | number
 export type Deployment = { chainId: number; startBlock: number; entries: Record<string, Entry> };
 
 export type Market = { symbol: MarketSymbol; stock: Address; asset: Address; buy: Address; sell: Address };
-export type Addresses = { usd: Address; cash: Address; registry: Address; board: Address; venue: Address; vault: Address; drip: Address; history: Address; issuer: Address; markets: Market[] };
+export type Addresses = { usd: Address; cash: Address; registry: Address; board: Address; venue: Address; vault: Address; limits: Address; drip: Address; history: Address; issuer: Address; markets: Market[] };
 
 /** The addresses in a complete deployment. It throws if one is missing, so a half-finished one is never used. */
 export function addressesOf(deployment: Deployment): Addresses {
@@ -31,7 +31,7 @@ export function addressesOf(deployment: Deployment): Addresses {
     return entry.address;
   };
   return {
-    usd: at('MockUSD'), cash: at('ConfidentialUSD'), registry: at('IdentityRegistry'), board: at('PriceBoard'), venue: at('OracleVenue'), vault: at('PlanVault'), drip: at('GasDrip'), history: at('AccountHistory'), issuer: at('TestIssuer'),
+    usd: at('MockUSD'), cash: at('ConfidentialUSD'), registry: at('IdentityRegistry'), board: at('PriceBoard'), venue: at('OracleVenue'), vault: at('PlanVault'), limits: at('LimitOrders'), drip: at('GasDrip'), history: at('AccountHistory'), issuer: at('TestIssuer'),
     markets: markets.map(({ symbol }) => ({ symbol, stock: at(`${symbol}.stock`), asset: at(`${symbol}.asset`), buy: at(`${symbol}.buy`), sell: at(`${symbol}.sell`) })),
   };
 }

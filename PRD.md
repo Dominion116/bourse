@@ -154,7 +154,15 @@ We deploy our own wrappers, so every token is one the batcher is known to suppor
 - An empty plan keeps joining with zero until the investor ends it, because stopping would show that the budget has run out.
 - Withdrawing the unspent budget is allowed at any time.
 
-### 5.7 Tests and budget
+### 5.7 `LimitOrders`
+
+Added after the first release. An order holds an encrypted limit and an encrypted amount for a buy or a sale. The money stays with the investor, who makes the contract an operator.
+
+- `check(orderId)` compares the board price with the limit (`FHE.ge` for a buy, `FHE.le` for a sale), picks the amount or an encrypted zero with `FHE.select`, and sends it to the batcher from the investor.
+- Only the keeper and the investor may call it. The keeper checks after a price change, at most once an hour, and waits up to six hours when an order would be alone in its batch.
+- An order ends after 30 days at most. The limit is a trigger, not a guaranteed price.
+
+### 5.8 Tests and budget
 - Hardhat tests on the FHEVM mock for every contract. They cover the full buy, sell, dividend and plan loops with three investors and an accountant, and the guards: unverified holder, single-investor batch, `quit` refused, observer revoked.
 - Measure HCU per transaction and keep each one under 80% of the limits (20M per transaction, 5M depth).
 - Aim for coverage above 90% on the core contracts.
