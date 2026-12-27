@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { AssetScreen, IncomeScreen, OrderScreen, Phone, ShareScreen, Token } from '../components/Phone';
+import { AssetScreen, IncomeScreen, LimitScreen, OrderScreen, Phone, ShareScreen, Token } from '../components/Phone';
 import { useScrollFrame } from '../lib/motion';
 import { assets, total, usd } from '../lib/sample';
 import { APP_URL } from './content';
@@ -26,6 +26,12 @@ export function Showcase() {
       body: 'Try the keypad. In the app, the amount is encrypted in your browser before the order is sent.',
       label: 'An example order page', screen: <OrderScreen />,
       extra: <ul className="showcase__tokens">{assets.map((a) => <li key={a.symbol}><Token mark={a.mark} tone={a.tone} ink={a.ink} /><span className="sr-only">You can buy {a.symbol}.</span></li>)}</ul>,
+    },
+    {
+      id: 'app-limit', eyebrow: 'You set a price', title: 'Your price stays secret while it waits.',
+      body: 'Choose the price at which you want to buy or sell. Bourse compares it with the public price while yours stays encrypted, so nobody else knows what you are waiting for.',
+      label: 'An example limit order', screen: <LimitScreen />,
+      extra: <div className="card showcase__note"><Token mark={assets[0].mark} tone={assets[0].tone} ink={assets[0].ink} /><div><p>Your order is waiting.</p><p className="subtle">It can wait for up to 30 days.</p></div></div>,
     },
     {
       id: 'app-income', eyebrow: 'You earn income', title: 'Your dividends arrive without an audience.',

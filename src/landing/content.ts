@@ -11,7 +11,7 @@ export const navItems: NavItem[] = [
   { href: '/docs/', label: 'Docs' },
 ];
 
-export const heroLines = ['Only you can read your balance.', 'Your dividends arrive encrypted.', 'You choose who else can look.'];
+export const heroLines = ['Only you can read your balance.', 'Your dividends arrive encrypted.', 'Your limit price stays hidden.', 'You choose who else can look.'];
 export const footerLines = ['Your portfolio is your business.', 'Prices are public and your amounts are not.', 'You can stop sharing whenever you like.'];
 
 export const facts = [
