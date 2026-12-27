@@ -159,6 +159,48 @@ export function OrderScreen() {
   );
 }
 
+const LIMITS = {
+  Buy: { price: 173.28, amount: ['You will spend', '$150.00'], when: 'Your order joins a batch when NVIDIA costs this much or less.' },
+  Sell: { price: 191.52, amount: ['You will sell', '2 shares'], when: 'Your order joins a batch when NVIDIA costs this much or more.' },
+} as const;
+
+/** A waiting limit order, with a switch between buying and selling. */
+export function LimitScreen() {
+  const [side, setSide] = useState<keyof typeof LIMITS>('Buy');
+  const [asset] = assets;
+  const { price, amount, when } = LIMITS[side];
+  const rows = [['The price is now', usd(asset.price)], amount, ['It waits until', 'Jan 25, 2027']];
+  return (
+    <>
+      <span className="phone__grab" />
+      <div className="phone__row" style={{ padding: '0.3em 0.4em' }}>
+        <Token mark={asset.mark} tone={asset.tone} ink={asset.ink} />
+        <div><p className="phone__name">{asset.name}</p><p className="phone__meta">{asset.symbol}</p></div>
+        <span className="badge" style={{ fontSize: '0.75em' }}>Waiting</span>
+      </div>
+      <div className="segmented" role="group" aria-label="Order type">
+        {(['Buy', 'Sell'] as const).map((s) => <button key={s} type="button" aria-pressed={s === side} onClick={() => setSide(s)}>{s}</button>)}
+      </div>
+      <div className="phone__panel" style={{ display: 'grid', justifyItems: 'center', gap: '0.5em', padding: '1.6em 1em', textAlign: 'center' }}>
+        <p className="phone__meta">You set this price.</p>
+        <p className="phone__big num" style={{ fontSize: '2.2em' }}>{usd(price)}</p>
+        <p className="phone__meta">{when}</p>
+      </div>
+      <ul style={{ display: 'grid', padding: '0 0.6em' }}>
+        {rows.map(([k, v]) => (
+          <li key={k} className="phone__row" style={{ minHeight: '2.8em', borderBlockEnd: '1px solid var(--color-hairline)' }}>
+            <span className="phone__meta">{k}</span><span className="phone__name num" style={{ textAlign: 'end' }}>{v}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="phone__panel phone__row" style={{ marginBlockStart: 'auto' }}>
+        <Lock width="1.4em" height="1.4em" />
+        <div><p className="phone__name">Other people see this.</p><p className="phone__meta mono">0x4be2…f913</p></div>
+      </div>
+    </>
+  );
+}
+
 const NEWS = [
   { ...assets[1], title: 'Apple paid you a dividend.', date: 'Dec 11, 2026', body: 'You received $2.60 for your 10 shares.' },
   { ...assets[3], title: 'Your weekly plan ran.', date: 'Dec 7, 2026', body: 'It bought $50.00 of the T-bill fund.' },
