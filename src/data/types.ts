@@ -8,7 +8,7 @@
 /** Money, shares and prices, as whole numbers with 6 decimals, like the encrypted amounts onchain. */
 export type Amount = bigint;
 
-export type Session = { address: string; method: 'email' | 'wallet'; email?: string };
+export type Session = { address: string; method: 'email' | 'wallet' | 'test'; email?: string };
 /** `runsOut` is set during the last 30 days of an identity check, so that it can be renewed in time. */
 export type Account = { session: Session | null; verified: boolean; onboarded: boolean; runsOut?: number };
 export type Identity = { name: string; country: string; birthDate: string };
@@ -99,6 +99,8 @@ export interface BourseData {
   sendCode(email: string): Promise<void>;
   confirmCode(email: string, code: string): Promise<void>;
   connectWallet(): Promise<void>;
+  /** Signs in with an account that this browser makes and keeps, so that anybody can try the app at once. */
+  useTestUser(): Promise<void>;
   signOut(): Promise<void>;
 
   verifyIdentity(identity: Identity): Promise<void>;

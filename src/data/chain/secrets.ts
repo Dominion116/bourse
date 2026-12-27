@@ -49,7 +49,8 @@ export function browserSecrets(contracts: Address[]): Secrets {
 
   const signNew = async (user: Address, wallet: () => Promise<Wallet>) => {
     const w = await wallet(), { run, signWith } = start();
-    signWith((typedData) => w.signTypedData(typedData as never));
+    // The request names an address. The account itself has to replace it, or a key that lives in the browser is never used.
+    signWith((typedData) => w.signTypedData({ ...(typedData as object), account: w.account } as never));
     const value = await run('permit', contracts, user);
     keep({ user, until: Date.now() + 23 * 3_600_000, permit: value });
     return value;

@@ -115,6 +115,7 @@ class PreviewData implements BourseData {
     if (typeof address !== 'string') throw new DataError('Your wallet did not share an address. Unlock it, then try again.');
     this.save({ session: { address, method: 'wallet' } });
   }
+  async useTestUser() { await wait(400); this.save({ session: { address: `0x${hex(20)}`, method: 'test' } }); }
   async signOut() { this.save(blank()); }
 
   /** The details are checked by the form and then dropped. The preview never stores or sends them. */

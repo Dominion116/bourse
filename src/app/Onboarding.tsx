@@ -27,6 +27,7 @@ function SignIn() {
   const [note, setNote] = useState('');
   const task = useTask();
   const wallet = useTask();
+  const tester = useTask();
   const input = useRef<HTMLInputElement>(null);
 
   const send = (again = false) => task.run(async () => { await data.sendCode(email.trim()); setSent(true); setCode(''); setNote(again ? 'We made a new code for you.' : ''); });
@@ -44,6 +45,11 @@ function SignIn() {
     if (ok) void task.run(() => data.confirmCode(email.trim(), code)); else input.current?.focus();
   };
 
+  const byTestUser = <>
+    <BusyButton type="button" className="btn btn--secondary" aria-describedby="test-user" busy={tester.busy} onClick={() => void tester.run(() => data.useTestUser())}>Use a test user</BusyButton>
+    <p id="test-user" className="field__help">You get your own test account at once, with no email and no wallet.</p>
+    {tester.error && <Problem>{tester.error}</Problem>}
+  </>;
   const byWallet = <>
     <BusyButton type="button" className={data.emailSignIn ? 'btn btn--secondary' : 'btn'} busy={wallet.busy} onClick={() => void wallet.run(() => data.connectWallet())}>{data.emailSignIn ? 'Use a wallet you already have' : 'Connect your wallet'}</BusyButton>
     {wallet.error && <Problem>{wallet.error}</Problem>}
@@ -53,6 +59,8 @@ function SignIn() {
       <Title focus="email">Open your account with a wallet.</Title>
       <p>Bourse runs on BNB Chain’s test network. Your wallet will offer to add that network if it does not have it yet, and you do not need any tBNB.</p>
       <div className="form">{byWallet}</div>
+      <p className="or"><span>You can also try it first.</span></p>
+      <div className="ways">{byTestUser}</div>
     </>
   );
   if (sent) return (
@@ -79,8 +87,8 @@ function SignIn() {
         {task.error && <Problem>{task.error}</Problem>}
         <BusyButton busy={task.busy}>Continue with email</BusyButton>
       </form>
-      <p className="or"><span>You can also bring your own.</span></p>
-      {byWallet}
+      <p className="or"><span>You can also skip the email.</span></p>
+      <div className="ways">{byTestUser}{byWallet}</div>
     </>
   );
 }
@@ -89,7 +97,9 @@ const age = (iso: string) => { const b = new Date(`${iso}T00:00:00`), n = new Da
 
 /** `renewing` says whether an earlier check has run out or is about to. */
 export function Identity({ renewing, onDone }: { renewing?: 'late' | 'early'; onDone?: () => void }) {
-  const [form, setForm] = useState({ name: '', country: '', birthDate: '' });
+  // A test user comes with made-up details, so that trying the app takes one step less.
+  const invented = data.getAccount().session?.method === 'test';
+  const [form, setForm] = useState(invented ? { name: 'Test User', country: 'NG', birthDate: '1990-01-01' } : { name: '', country: '', birthDate: '' });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
   const list = useMemo(countries, []);
   const task = useTask();
@@ -113,7 +123,7 @@ export function Identity({ renewing, onDone }: { renewing?: 'late' | 'early'; on
   return (
     <>
       <Title focus="identity">{renewing ? 'Confirm who you are again.' : 'Confirm who you are.'}</Title>
-      <p>{renewing === 'early' ? 'You can renew your check before it runs out, and nothing else changes.' : renewing ? 'Your last check is no longer valid, and only verified people can hold stock tokens. Your balances are safe in the meantime.' : 'Only verified people can hold stock tokens.'} This check is a rehearsal that approves every adult, so please use made-up details.{!data.preview && ' Only the approval is recorded onchain.'}</p>
+      <p>{renewing === 'early' ? 'You can renew your check before it runs out, and nothing else changes.' : renewing ? 'Your last check is no longer valid, and only verified people can hold stock tokens. Your balances are safe in the meantime.' : 'Only verified people can hold stock tokens.'} This check is a rehearsal that approves every adult, {invented ? 'and we filled in made-up details for you.' : 'so please use made-up details.'}{!data.preview && ' Only the approval is recorded onchain.'}</p>
       <form ref={root} className="form" noValidate onSubmit={submit}>
         <Field id="name" label="Full name" autoComplete="off" value={form.name} onChange={set('name')} error={errors.name} />
         <div className="field">
