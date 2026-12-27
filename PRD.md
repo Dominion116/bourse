@@ -18,7 +18,7 @@
 
 ## 1. Problem and pitch
 
-Tokenized US stocks and T-bill funds already trade on BNB Chain (Ondo Global Markets, xStocks, and the bStocks BNB names). They let people in Africa and Asia own US markets without a US brokerage account.
+Tokenized US stocks and T-bill funds already trade on BNB Chain (Ondo Global Markets, xStocks, and the bStocks BNB names). They are a way in for retail investors in Africa and Asia who want US stocks and Treasuries but cannot open a US brokerage account.
 
 The problem is that every purchase from a wallet is public. Anyone can see the whole portfolio and every trade on BscScan. In emerging markets, visible wealth draws fraud, extortion and targeted scams. So the people who would gain most from tokenized stocks have the best reason not to hold them onchain.
 

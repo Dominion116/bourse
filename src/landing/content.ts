@@ -21,6 +21,7 @@ export const facts = [
 ];
 
 export const questions: Question[] = [
+  { q: 'Who is Bourse for?', a: 'It is for retail investors who want US stocks and Treasuries but cannot open a US brokerage account, which is the case for many people in Africa and Asia. All they need is an email address, and nobody can see how much they own.' },
   { q: 'Can people tell that I use Bourse?', a: 'Yes, they can. Your address and the batches you join are public, and so is the stock each batch buys. The amount you put in stays encrypted.' },
   { q: 'What can I buy?', a: 'The testnet has NVDAon, TSLAon, AAPLon and a T-bill fund. They are test versions of tokens that follow US assets, and they have no real value.' },
   { q: 'Do I need a crypto wallet?', a: 'No, you do not. You sign in with your email and we create a wallet for you, so there is no extension to install and no seed phrase to write down. You can also link a wallet you already have.' },

@@ -22,7 +22,9 @@ Bourse is an investing app for tokenized US stocks and a Treasury bill fund on B
 
 ## Why it exists
 
-Tokenized US stocks already trade on BNB Chain, and they let people buy US shares without a US brokerage account. But every purchase from a wallet is public. Anyone can look up an address and see the whole portfolio and every trade. Where visible wealth attracts fraud and extortion, the people with the most to gain have the best reason to stay away.
+Many retail investors in Africa and Asia want to own US stocks and Treasuries, but they cannot open a US brokerage account. Tokenized stocks on BNB Chain give them a way in, because all they need is a wallet.
+
+That solves one problem and creates another, because every purchase from a wallet is public. Anyone can look up an address and see the whole portfolio and every trade. Where visible wealth attracts fraud and extortion, the people with the most to gain have the best reason to stay away.
 
 Bourse keeps the convenience and removes the exposure. This is one real testnet account, as its owner sees it and as everyone else does:
 
