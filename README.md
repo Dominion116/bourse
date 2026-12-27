@@ -149,3 +149,5 @@ Hiding which asset an address trades is future work. It needs one batch that cov
 ## Good to know
 
 Everything here runs on a test network, and nothing has real value. Company names and logos belong to their owners, who are not connected with Bourse. The code has not been audited.
+
+The code is available under the [MIT license](LICENSE).

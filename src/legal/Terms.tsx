@@ -68,7 +68,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'ownership', title: 'Names and code', body: <>
-      <p>The Bourse name, design and text belong to the people who build it. The source files of our contracts are marked with the MIT license, which sets out how you can use them.</p>
+      <p>The Bourse name and logo belong to the people who build it. Our source code is available under the MIT license, which sets out how you can use it.</p>
       <p>NVIDIA, Apple, Tesla and the other names and logos on this site belong to their owners. Those companies have not approved Bourse and are not connected with it. The same is true of the issuers of the real tokens.</p>
     </>,
   },
