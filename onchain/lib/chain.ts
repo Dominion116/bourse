@@ -26,8 +26,10 @@ type Mutability = 'nonpayable' | 'payable';
 export async function send<const abi extends Abi, name extends ContractFunctionName<abi, Mutability>>(
   { client, confirmations }: Chain, wallet: Wallet, call: ContractFunctionParameters<abi, Mutability, name> & { value?: bigint }, onSent?: () => void,
 ): Promise<TransactionReceipt> {
-  const { request } = await client.simulateContract({ ...call, account: wallet.account } as never);
-  const hash = await wallet.writeContract(request as never);
+  const checked = { ...call, account: wallet.account } as never;
+  const [{ request }, gas] = await Promise.all([client.simulateContract(checked), client.estimateContractGas(checked)]);
+  // An encrypted step costs a little more when others share its block, so an exact limit can run out.
+  const hash = await wallet.writeContract({ ...(request as object), gas: (gas * 13n) / 10n } as never);
   onSent?.();
   return settled({ client, confirmations }, hash);
 }
