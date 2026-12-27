@@ -45,6 +45,7 @@ export async function deployBourse(options: DeployOptions): Promise<Addresses> {
   const board = await deploy('PriceBoard', 'PriceBoard', [me, roles.keeper]);
   const venue = await deploy('OracleVenue', 'OracleVenue', [me, usd, board, 10]);
   const vault = await deploy('PlanVault', 'PlanVault', [me, cash]);
+  const limits = await deploy('LimitOrders', 'LimitOrders', [me, cash, board]);
   const issuer = await deploy('TestIssuer', 'TestIssuer', [me, usd]);
   const drip = await deploy('GasDrip', 'GasDrip', [me, roles.gas]);
   for (const { symbol, name } of markets) {
@@ -68,8 +69,10 @@ export async function deployBourse(options: DeployOptions): Promise<Addresses> {
     const { yieldBps } = markets[i];
     const isListed = await read({ address: board, abi: abis.PriceBoard, functionName: 'latest', args: [m.stock] }).then(() => true, () => false);
     if (!isListed) { await send(chain, owner, { address: board, abi: abis.PriceBoard, functionName: 'list', args: [m.stock, yieldBps ? FUND_PRICE : prices[m.symbol]!, yieldBps] }); log(`${m.symbol} is listed.`); }
-    for (const batcher of [m.buy, m.sell])
+    for (const batcher of [m.buy, m.sell]) {
       if (!(await read({ address: registry, abi: abis.IdentityRegistry, functionName: 'isSystemContract', args: [batcher] }))) await send(chain, owner, { address: registry, abi: abis.IdentityRegistry, functionName: 'setSystemContract', args: [batcher, true] });
+      if (!(await read({ address: limits, abi: abis.LimitOrders, functionName: 'isBatcher', args: [batcher] }))) await send(chain, owner, { address: limits, abi: abis.LimitOrders, functionName: 'addBatcher', args: [batcher] });
+    }
     const rate = DIVIDENDS[m.symbol] ?? 0n;
     if ((await read({ address: issuer, abi: abis.TestIssuer, functionName: 'rateOf', args: [m.asset] })) !== rate) await send(chain, owner, { address: issuer, abi: abis.TestIssuer, functionName: 'setRate', args: [m.asset, rate] });
     if (!(await read({ address: vault, abi: abis.PlanVault, functionName: 'isBatcher', args: [m.buy] }))) await send(chain, owner, { address: vault, abi: abis.PlanVault, functionName: 'addBatcher', args: [m.buy] });

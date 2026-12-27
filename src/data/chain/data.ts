@@ -3,12 +3,12 @@ import { abis } from '../../../onchain/abi.ts';
 import { reasonOf, send, type Chain, type Fhe, type Wallet } from '../../../onchain/lib/chain.ts';
 import { WINDOW, type Addresses, type Market } from '../../../onchain/lib/deployment.ts';
 import { settleBatch } from '../../../onchain/lib/keeper.ts';
-import { formatUsd, toAmount } from '../amount';
+import { formatUsd, reached, toAmount } from '../amount';
 import { worthByDay } from '../ledger';
 import { DAY, isoDay } from '../prices';
 import {
   DataError, type Account, type Activity, type Amount, type Batch, type BourseData, type Client, type ClientBooks, type Dividend, type Every, type FundingStep, type HistoryPoint, type Holding,
-  type Identity, type NewPlan, type Order, type OrderStep, type Plan, type Portfolio, type PublicRecord, type Quote, type Session, type SettleStep, type Side,
+  type Identity, type LimitCheck, type LimitOrder, type LimitStep, type NewLimit, type NewPlan, type Order, type OrderStep, type Plan, type Portfolio, type PublicRecord, type Quote, type Session, type SettleStep, type Side,
 } from '../types';
 import { KINDS, STATES, derive, type BatchFacts, type Entry } from './derive';
 import { explain } from './errors';
@@ -50,10 +50,12 @@ export type Storage = { read(): string | null; write(text: string): void };
 export type Options = { chain: Chain; addresses: Addresses; secrets: Secrets; wallets: Wallets; server: Server; storage: Storage; scan?: string; now?: () => number; wait?: (ms: number) => Promise<unknown> };
 
 type Saved = { session: Session | null; verifiedUntil: number; onboarded: boolean };
-type Books = { portfolio: Omit<Portfolio, 'history'>; orders: Order[]; plans: Plan[]; activity: Activity[]; accountant: Client | null; handles: { symbol: string; handle: Hex }[]; entries: RawEntry[] };
+type Books = { portfolio: Omit<Portfolio, 'history'>; orders: Order[]; plans: Plan[]; limits: LimitOrder[]; limitEvents: { id: string; date: number; what: string; handle: Hex }[]; activity: Activity[]; accountant: Client | null; handles: { symbol: string; handle: Hex }[]; entries: RawEntry[] };
 type RawEntry = Omit<Entry, 'amount'> & { amount: Hex };
 type AppMarket = Market & { app: string };
 
+/** The contract allows 30 days. A few minutes less leaves room for a clock that is slightly wrong. */
+const LONGEST = 30 * 86_400 - 600;
 const EVERY: Every[] = ['week', 'fortnight', 'month'];
 const EVERY_NAME: Record<Every, string> = { week: 'every 7 days', fortnight: 'every 14 days', month: 'every 30 days' };
 const SCALE = 10n ** 12n;
@@ -217,15 +219,17 @@ export class ChainData implements BourseData {
   }
 
   private async readBooks(): Promise<Books> {
-    const { me, client } = this, { cash, vault, history } = this.o.addresses;
-    const [tokens, entries, planIds, sharedSince] = await Promise.all([
+    const { me, client } = this, { cash, vault, limits, history } = this.o.addresses;
+    const [tokens, entries, planIds, limitIds, sharedSince] = await Promise.all([
       this.tokensOf(me), this.historyOf(me),
       client.readContract({ address: vault, abi: abis.PlanVault, functionName: 'plansOf', args: [me] }),
+      client.readContract({ address: limits, abi: abis.LimitOrders, functionName: 'ordersOf', args: [me] }),
       client.readContract({ address: history, abi: abis.AccountHistory, functionName: 'sharedSince', args: [me] }),
     ]);
     const joined = [...new Map(entries.filter((e) => e.kind === 'join' || e.kind === 'plan-join').map((e) => [`${e.source}|${e.ref}`, e])).values()];
-    const [rawPlans, batches] = await Promise.all([
+    const [rawPlans, rawLimits, batches] = await Promise.all([
       Promise.all(planIds.map(async (id) => ({ id, ...(await client.readContract({ address: vault, abi: abis.PlanVault, functionName: 'getPlan', args: [id] })) }))),
+      Promise.all(limitIds.map(async (id) => { const order = await client.readContract({ address: limits, abi: abis.LimitOrders, functionName: 'getOrder', args: [id] }); return { id: String(id), ...order, ...this.atBatcher(order.batcher) }; })),
       Promise.all(joined.map(async ({ source, ref }) => {
         const at = { address: source as Address, abi: abis.BuyBatcher } as const, { symbol, side } = this.atBatcher(source);
         const [state, rate] = await Promise.all([client.readContract({ ...at, functionName: 'batchState', args: [ref] }), client.readContract({ ...at, functionName: 'exchangeRate', args: [ref] })]);
@@ -239,6 +243,7 @@ export class ChainData implements BourseData {
     const cashAt = ask(tokens.cash.balance, cash);
     const heldAt = tokens.held.map((h) => [ask(h.balance, h.market.asset), ask(h.owed, h.market.asset)] as const);
     const plans = rawPlans.filter((p) => !p.ended).map((p) => ({ ...p, at: [ask(p.amount, vault), ask(p.remaining, vault)] as const }));
+    const waits = rawLimits.filter((l) => !l.ended).map((l) => ({ ...l, at: [ask(l.limit, limits), ask(l.amount, limits), ask(l.remaining, limits)] as const }));
     const entriesAt = entries.map((e) => (e.kind === 'deposit' ? null : ask(e.amount, history)));
     const clear = await this.o.secrets.decrypt(pairs, me, this.wallet);
 
@@ -258,6 +263,11 @@ export class ChainData implements BourseData {
       },
       orders, activity, entries,
       plans: plans.map((p) => ({ id: String(p.id), symbol: planSymbol(p.id), every: EVERY[p.every], amount: clear[p.at[0]], remaining: clear[p.at[1]], nextRun: millis(p.nextRun), paused: p.paused })).reverse(),
+      limits: waits.map(({ id, symbol, side, at, createdAt, expiry, checkedAt, checkedPrice }): LimitOrder => ({
+        id, symbol, side, limit: clear[at[0]], amount: clear[at[1]], createdAt: millis(createdAt), expiry: millis(expiry), checked: checkedAt ? { at: millis(checkedAt), price: checkedPrice } : null,
+        state: !clear[at[2]] ? 'placed' : millis(expiry) <= this.now() ? 'expired' : 'waiting',
+      })).reverse(),
+      limitEvents: rawLimits.map((l) => ({ id: `limit-${l.id}`, date: millis(l.createdAt), what: `Created a limit order to ${l.side} c${l.symbol}`, handle: l.limit })),
       accountant: accountant ? { address: accountant, since: millis(sharedSince), ...(watchers.some((w) => !same(w, accountant)) && { partial: true }) } : null,
       handles: [{ symbol: 'cUSD', handle: tokens.cash.balance }, ...tokens.held.map((h) => ({ symbol: h.market.app, handle: h.balance })), { symbol: 'Set aside', handle: plans[0]?.remaining ?? waiting?.amount ?? '0x' }],
     };
@@ -434,6 +444,46 @@ export class ChainData implements BourseData {
     });
   }
 
+  /* ---------- Limit orders ---------- */
+  decryptLimits() { return this.part('limits'); }
+  private limitWrite(functionName: string, args: unknown[]) { return this.write({ address: this.o.addresses.limits, abi: abis.LimitOrders, functionName, args }); }
+  createLimit({ symbol, side, limit, amount, days }: NewLimit, onStep: (step: LimitStep) => void) {
+    return this.guard('Your limit order was not created, and your balance has not changed. You can try again now.', async () => {
+      const { cash, limits } = this.o.addresses, m = this.market(symbol), token = side === 'buy' ? cash : m.asset;
+      onStep('encrypting');
+      const { limits: others } = await this.read();
+      const { handles, proof } = await this.encrypt([limit, amount], limits);
+      const expiry = Math.floor(this.now() / 1000) + Math.min(days * 86_400, LONGEST);
+
+      // One permission serves every order that spends the same token, so it has to last as long as the longest of them.
+      onStep('allowing');
+      const last = Math.max(0, ...others.filter((o) => o.state === 'waiting' && o.side === side && (side === 'buy' || o.symbol === symbol)).map((o) => o.expiry / 1000));
+      const at = { address: token, abi: abis.ConfidentialUSD } as const;
+      const allowed = last >= expiry && (await this.client.readContract({ ...at, functionName: 'isOperator', args: [this.me, limits] }));
+      if (!allowed) await this.write({ ...at, functionName: 'setOperator', args: [limits, Math.max(expiry, last)] });
+
+      onStep('saving');
+      await this.limitWrite('createOrder', [m[side], expiry, handles[0], handles[1], proof]);
+      await this.until(() => this.read(), (b) => b.limits.length > others.length);
+    });
+  }
+  checkLimit(id: string): Promise<LimitCheck> {
+    return this.guard('The check did not go through, and your order is still waiting. You can try again now.', async () => {
+      const find = (b: Books) => b.limits.find((l) => l.id === id), before = find(await this.read());
+      if (!before || before.state !== 'waiting') return 'placed';
+      await this.limitWrite('check', [BigInt(id)]);
+      const after = find(await this.until(() => this.read(), (b) => find(b)?.checked?.at !== before.checked?.at));
+      if (after?.state === 'placed') return 'placed';
+      return after?.checked && reached(after.side, after.limit, after.checked.price) ? 'short' : 'waiting';
+    });
+  }
+  endLimit(id: string) {
+    return this.guard('The change did not go through, and your order is as it was. You can try again now.', async () => {
+      await this.limitWrite('endOrder', [BigInt(id)]);
+      await this.until(() => this.read(), (b) => !b.limits.some((l) => l.id === id));
+    });
+  }
+
   /* ---------- Dividends ---------- */
   getDividends(): Promise<Dividend[]> {
     return this.guard('We could not load the announcements. You can try again now.', async () => (await Promise.all(this.markets.map(async (m) =>
@@ -507,7 +557,7 @@ export class ChainData implements BourseData {
   /* ---------- The public view ---------- */
   getPublicRecord(): Promise<PublicRecord> {
     return this.guard('We could not load your public record. You can try again now.', async () => {
-      const { entries, handles, plans, accountant } = await this.read();
+      const { entries, handles, plans, limitEvents, accountant } = await this.read();
       const planSymbol = new Map<bigint, string>();
       for (const id of new Set(entries.filter((e) => e.kind.startsWith('plan-') && e.kind !== 'plan-join').map((e) => e.ref))) planSymbol.set(id, this.atBatcher((await this.client.readContract({ address: this.o.addresses.vault, abi: abis.PlanVault, functionName: 'getPlan', args: [id] })).batcher).symbol);
       const say = (e: RawEntry) => {
@@ -523,6 +573,7 @@ export class ChainData implements BourseData {
         events: [
           ...entries.map((e, i) => ({ id: String(i), date: e.at, what: say(e), handle: e.kind === 'deposit' ? undefined : e.amount })),
           ...plans.map((p) => ({ id: `plan-${p.id}`, date: p.nextRun, what: `A plan for c${p.symbol} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}` })),
+          ...limitEvents,
           ...(accountant ? [{ id: 'accountant', date: accountant.since, what: `Named ${accountant.address} as an observer` }] : []),
         ].sort((a, b) => b.date - a.date),
       };

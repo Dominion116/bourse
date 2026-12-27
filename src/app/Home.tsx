@@ -7,6 +7,7 @@ import { cash as cashAsset } from '../lib/sample';
 import { AddMoney } from './AddMoney';
 import { HistoryChart } from './HistoryChart';
 import { Holdings } from './Holdings';
+import { LimitOrders } from './Limits';
 import { OpenOrders, unfinished } from './Orders';
 import { AssetToken, BusyButton, Empty, Page, Problem, Ready, Warning } from './parts';
 import { href } from './router';
@@ -56,6 +57,7 @@ function Overview() {
     <div className="split-view">
       <div className="split-view__main">
         <OpenOrders />
+        <LimitOrders />
         {history.length > 1 && (
           <section className="card" aria-labelledby="history-title">
             <h2 id="history-title">Your shares over the last {history.length} days</h2>

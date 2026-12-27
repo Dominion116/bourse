@@ -14,6 +14,6 @@ const addresses = addressesOf(JSON.parse(await readFile(new URL('../deployments/
 const [prices, balance] = await Promise.all([fetchPrices(console.warn), client.getBalance({ address: keeper.account.address })]);
 const report = await keep({ chain, keeper, fhe, addresses, prices, log: console.log });
 if (balance < parseEther('0.001')) report.problems.push(`The keeper has only ${formatEther(balance)} tBNB left. Send some to ${keeper.account.address}.`);
-console.log(`Prices updated: ${report.prices}. Plans run: ${report.plans}. Batches closed: ${report.closed}, settled: ${report.settled}.`);
+console.log(`Prices updated: ${report.prices}. Plans run: ${report.plans}. Limit orders checked: ${report.limits}. Batches closed: ${report.closed}, settled: ${report.settled}.`);
 for (const problem of report.problems) console.error(`Problem. ${problem}`);
 process.exit(report.problems.length ? 1 : 0);

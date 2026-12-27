@@ -75,6 +75,18 @@ const SECTIONS: Section[] = [
     </>,
   },
   {
+    id: 'limit-orders', title: 'How limit orders work', body: <>
+      <p>You choose the price at which you want to buy or sell, and both that price and your amount are encrypted. Your cash or shares stay in your account until the order is placed.</p>
+      <p>Bourse checks your order after the public price changes, at most about once an hour. The contract compares the two prices while yours stays encrypted. If the price is right, your order joins the open batch. If it is not, an encrypted zero joins instead, so a check looks the same either way.</p>
+      <ul className="docs__list">
+        <li><strong>Your limit starts the order, but it does not fix the price.</strong> The batch trades a few minutes later, at the price of that moment plus or minus the spread.</li>
+        <li><strong>Being alone matters here too.</strong> If nobody else is in the batch, its total shows whether your order was placed. Bourse waits up to six hours for company before it checks a lone order.</li>
+        <li><strong>You still need the money.</strong> If you spend it on something else, the order keeps waiting until you have enough or it ends.</li>
+        <li><strong>You can remove an order at any time.</strong> People can see that you removed it, but not whether it had traded.</li>
+      </ul>
+    </>,
+  },
+  {
     id: 'contracts', title: 'Contracts', body: <>
       <p>{contracts.some((c) => c.addresses.length) ? 'You can read each contract on BscScan.' : 'The contracts are not deployed yet. Each address will be linked here as soon as it is live on testnet.'}</p>
       <table className="docs__contracts"><thead><tr><th scope="col">Contract</th><th scope="col">What it does</th><th scope="col">Address</th></tr></thead><tbody>

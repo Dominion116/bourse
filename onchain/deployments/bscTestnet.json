@@ -246,6 +246,15 @@
         "0xbcafbd23a8bbf284bbdafbc78537fc696cecb078",
         180
       ]
+    },
+    "LimitOrders": {
+      "contract": "LimitOrders",
+      "address": "0x70503f00c1126fb1d7034c102b61e344ce88307a",
+      "args": [
+        "0x420f9F9deA7fA318eA8996C8aA00ad9738D98072",
+        "0xf0bafb4664298e5e9e2d03ef453bdbeecaab8440",
+        "0x157cbdd9074930a39e07e3fa8f4a042ceaa13de8"
+      ]
     }
   }
 }

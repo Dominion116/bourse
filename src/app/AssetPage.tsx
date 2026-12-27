@@ -6,6 +6,7 @@ import type { Asset } from '../lib/sample';
 import { percent } from '../lib/sample';
 import { HistoryChart } from './HistoryChart';
 import { Change } from './Holdings';
+import { LimitOrders } from './Limits';
 import { OpenOrders } from './Orders';
 import { AssetToken, Choices, Facts, Failed, Page, Ready, Waiting } from './parts';
 import { href } from './router';
@@ -55,7 +56,7 @@ export function AssetPage({ asset }: { asset: Asset }) {
     </Page>
   );
 }
-const OpenOrdersWhenReady = ({ symbol }: { symbol: string }) => (useStore().books ? <OpenOrders symbol={symbol} /> : null);
+const OpenOrdersWhenReady = ({ symbol }: { symbol: string }) => (useStore().books ? <><OpenOrders symbol={symbol} /><LimitOrders symbol={symbol} /></> : null);
 
 function Position({ asset }: { asset: Asset }) {
   const books = useBooks();

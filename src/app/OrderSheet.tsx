@@ -4,6 +4,7 @@ import { formatUnits, formatUsd, parseAmount, plain, toAmount, worth } from '../
 import { data } from '../data';
 import type { Batch, Order, OrderStep, SettleStep, Side } from '../data/types';
 import type { Asset } from '../lib/sample';
+import { LimitForm } from './Limits';
 import { BusyButton, Choices, Facts, Field, Problem, Steps, Warning } from './parts';
 import { clock, findAsset, heldUnits, unitName, useBatch, useBooks, useNow, useReaders, useStore } from './store';
 import { useTask } from './useTask';
@@ -18,7 +19,8 @@ const settling: [SettleStep, string][] = [['closing', 'The batch closes to new o
 export function OrderSheet() {
   const { sheet, openSheet, books } = useStore();
   const [side, setSide] = useState<Side>('buy');
-  useEffect(() => { if (sheet && 'side' in sheet) setSide(sheet.side); }, [sheet]);
+  const [when, setWhen] = useState<When>('now');
+  useEffect(() => { if (sheet && 'side' in sheet) { setSide(sheet.side); setWhen('now'); } }, [sheet]);
   const order = sheet && 'orderId' in sheet ? books?.orders.find((o) => o.id === sheet.orderId) : undefined;
   const asset = sheet && findAsset('symbol' in sheet ? sheet.symbol : order?.symbol);
   const title = !asset ? '' : !order ? `${side === 'buy' ? 'Buy' : 'Sell'} ${asset.name}`
@@ -26,12 +28,32 @@ export function OrderSheet() {
   const close = () => openSheet(null);
   return (
     <Dialog open={!!asset && !!books} onClose={close} title={title} actions={null}>
-      {asset && books && (order ? <Progress key={order.id} order={order} asset={asset} onClose={close} /> : <Ticket key={asset.symbol} asset={asset} side={side} setSide={setSide} onPlaced={(o) => openSheet({ orderId: o.id })} />)}
+      {asset && books && (order ? <Progress key={order.id} order={order} asset={asset} onClose={close} /> : <Ticket key={asset.symbol} asset={asset} side={side} setSide={setSide} when={when} setWhen={setWhen} onPlaced={(o) => openSheet({ orderId: o.id })} onWaiting={close} />)}
     </Dialog>
   );
 }
 
-function Ticket({ asset, side, setSide, onPlaced }: { asset: Asset; side: Side; setSide: (side: Side) => void; onPlaced: (order: Order) => void }) {
+type When = 'now' | 'limit';
+type TicketProps = { asset: Asset; side: Side; setSide: (side: Side) => void; when: When; setWhen: (when: When) => void; onPlaced: (order: Order) => void; onWaiting: () => void };
+/** Chooses the side and the kind of order. */
+function Ticket({ asset, side, setSide, when, setWhen, onPlaced, onWaiting }: TicketProps) {
+  const books = useBooks();
+  const [busy, setBusy] = useState(false);
+  const have = side === 'buy' ? books.portfolio.cash : heldUnits(books, asset.symbol);
+  return (
+    <div className="form">
+      {!busy && <Choices<Side> label="What you want to do" options={[['buy', 'Buy'], ['sell', 'Sell']]} value={side} onChange={setSide} />}
+      {!have ? <p>{side === 'buy' ? 'You have no cash yet. Add test money from your portfolio, and then come back.' : `You do not own any ${asset.symbol}, so there is nothing to sell.`}</p> : (
+        <>
+          {!busy && <Choices<When> label="When to trade" options={[['now', "At today's price"], ['limit', 'At a price I set']]} value={when} onChange={setWhen} />}
+          {when === 'now' ? <Market key={side} asset={asset} side={side} onPlaced={onPlaced} onBusy={setBusy} /> : <LimitForm key={side} asset={asset} side={side} onDone={onWaiting} onBusy={setBusy} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Market({ asset, side, onPlaced, onBusy }: { asset: Asset; side: Side; onPlaced: (order: Order) => void; onBusy: (busy: boolean) => void }) {
   const books = useBooks();
   const { refresh } = useStore();
   const [text, setText] = useState('');
@@ -52,7 +74,6 @@ function Ticket({ asset, side, setSide, onPlaced }: { asset: Asset; side: Side; 
   const found = useRef(false);
   if (holding) found.current = true;
 
-  const change = (next: Side) => { setSide(next); setText(''); setInvalid(''); setHolding(false); found.current = false; task.setError(''); };
   const check = () => {
     const problem = !amount ? (buying ? 'Enter dollars and cents above zero, such as 100 or 49.50.' : `Enter how many ${name} to sell, such as 1 or 0.25.`)
       : amount > have ? (buying ? `You have ${formatUsd(have)} in cash.` : `You have ${formatUnits(have)} ${unitName(asset.symbol, have)}.`) : '';
@@ -62,12 +83,13 @@ function Ticket({ asset, side, setSide, onPlaced }: { asset: Asset; side: Side; 
   };
   const place = () => {
     if (!check() || !batch) return;
+    onBusy(true);
     void task.run(async () => {
       try {
         const order = await data.placeOrder({ symbol: asset.symbol, side, amount: amount!, batchId: batch.id }, setStep);
         await refresh();
         onPlaced(order);
-      } finally { setStep(null); }
+      } finally { setStep(null); onBusy(false); }
     });
   };
   const submit = (e: FormEvent) => { e.preventDefault(); if (!alone) place(); else if (check()) setHolding(true); };
@@ -77,28 +99,23 @@ function Ticket({ asset, side, setSide, onPlaced }: { asset: Asset; side: Side; 
   const label = amount ? (buying ? `Buy ${formatUsd(amount).replace('.00', '')} of ${asset.symbol}` : `Sell ${formatUnits(amount)} ${unitName(asset.symbol, amount)}`) : buying ? `Buy ${asset.symbol}` : `Sell ${asset.symbol}`;
   return (
     <form className="form" noValidate onSubmit={submit}>
-      <Choices<Side> label="What you want to do" options={[['buy', 'Buy'], ['sell', 'Sell']]} value={side} onChange={change} />
-      {!have ? <p>{buying ? 'You have no cash yet. Add test money from your portfolio, and then come back.' : `You do not own any ${asset.symbol}, so there is nothing to sell.`}</p> : (
-        <>
-          <div className="presets" role="group" aria-label="Common amounts">{presets.map(([t, v]) => <button key={t} type="button" aria-pressed={text === v} onClick={() => { setText(v); setInvalid(''); }}>{t}</button>)}</div>
-          <Field key={side} ref={input} id="order-amount" label={buying ? 'Amount in dollars' : `Number of ${name}`} prefix={buying ? '$' : undefined} inputMode="decimal" autoComplete="off" value={text} onChange={(e) => { setText(e.target.value); setInvalid(''); }} error={invalid} help={buying ? `You have ${formatUsd(have)} in cash.` : `You have ${formatUnits(have)} ${unitName(asset.symbol, have)}.`} />
-          <Facts rows={[
-            [`Price today, ${buying ? 'plus' : 'minus'} the ${spread * 100}% spread`, formatUsd(rate)],
-            ['You receive about', !amount ? 'Enter an amount first' : buying ? `${formatUnits((amount * 1_000_000n) / rate)} ${name}` : formatUsd(worth(amount, rate))],
-          ]} />
-          <BatchBox batch={batch} />
-          {alone && !holding && <Warning><strong>You would be alone in this batch.</strong> A batch total becomes public when it settles, so everyone would see the size of your order.</Warning>}
-          {holding && <p className="note" role="status"><span className="spinner" />Nothing has been sent. We are watching for another investor in this batch and the ones after it.</p>}
-          {!alone && found.current && batch && <p className="note note--good" role="status">Somebody else has joined, so you can place your order now.</p>}
-          {task.error && <Problem>{task.error}</Problem>}
-          <div className="stack">
-            {holding ? <button type="button" className="btn btn--secondary" onClick={() => { setHolding(false); found.current = false; }}>Stop waiting</button>
-              : alone ? <><BusyButton busy={false}>Wait for another investor</BusyButton><button type="button" className="btn btn--secondary" onClick={place}>Join on my own anyway</button></>
-              : <BusyButton busy={!batch}>{label}</BusyButton>}
-          </div>
-          <p className="field__help">An order cannot be taken back once it has joined a batch.</p>
-        </>
-      )}
+      <div className="presets" role="group" aria-label="Common amounts">{presets.map(([t, v]) => <button key={t} type="button" aria-pressed={text === v} onClick={() => { setText(v); setInvalid(''); }}>{t}</button>)}</div>
+      <Field ref={input} id="order-amount" label={buying ? 'Amount in dollars' : `Number of ${name}`} prefix={buying ? '$' : undefined} inputMode="decimal" autoComplete="off" value={text} onChange={(e) => { setText(e.target.value); setInvalid(''); }} error={invalid} help={buying ? `You have ${formatUsd(have)} in cash.` : `You have ${formatUnits(have)} ${unitName(asset.symbol, have)}.`} />
+      <Facts rows={[
+        [`Price today, ${buying ? 'plus' : 'minus'} the ${spread * 100}% spread`, formatUsd(rate)],
+        ['You receive about', !amount ? 'Enter an amount first' : buying ? `${formatUnits((amount * 1_000_000n) / rate)} ${name}` : formatUsd(worth(amount, rate))],
+      ]} />
+      <BatchBox batch={batch} />
+      {alone && !holding && <Warning><strong>You would be alone in this batch.</strong> A batch total becomes public when it settles, so everyone would see the size of your order.</Warning>}
+      {holding && <p className="note" role="status"><span className="spinner" />Nothing has been sent. We are watching for another investor in this batch and the ones after it.</p>}
+      {!alone && found.current && batch && <p className="note note--good" role="status">Somebody else has joined, so you can place your order now.</p>}
+      {task.error && <Problem>{task.error}</Problem>}
+      <div className="stack">
+        {holding ? <button type="button" className="btn btn--secondary" onClick={() => { setHolding(false); found.current = false; }}>Stop waiting</button>
+          : alone ? <><BusyButton busy={false}>Wait for another investor</BusyButton><button type="button" className="btn btn--secondary" onClick={place}>Join on my own anyway</button></>
+          : <BusyButton busy={!batch}>{label}</BusyButton>}
+      </div>
+      <p className="field__help">An order cannot be taken back once it has joined a batch.</p>
     </form>
   );
 }

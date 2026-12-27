@@ -13,6 +13,7 @@ These are the contracts behind Bourse. They run on BNB Chain with Zama's FHEVM.
 | `venue/OracleVenue` | Trades test dollars for stock at the board price plus a public spread. |
 | `trading/BuyBatcher`, `trading/SellBatcher` | Collect encrypted orders for one asset and trade them together, so that only the total is public. |
 | `trading/PlanVault` | Holds the encrypted budgets of plans, and places their orders on schedule. |
+| `trading/LimitOrders` | Keeps orders that wait for an encrypted price. Each check joins a batch with the order or with an encrypted zero. |
 | `access/AccountHistory` | The encrypted history of each account: money added, orders, claims, plans and dividends. The app reads it instead of events. |
 | `access/TestIssuer` | Owns the four assets on testnet. Anyone can announce a set dividend, once every five minutes per asset. |
 | `access/GasDrip` | Gives a new investor a little tBNB, once a day at most. |
@@ -41,7 +42,7 @@ npm run check:testnet # BSC testnet with DEPLOYER_PRIVATE_KEY: deploy, encrypt, 
 4. **Source code:** run `npm run verify`. Sourcify needs no key, and `ETHERSCAN_API_KEY` adds BscScan.
 5. **Website:** in the main folder, run `npm run readme` to put the addresses in the main README. Commit it with the two files in `deployments/`, then deploy the site again so that its server functions have the addresses.
 6. **Check:** run `npm run round`. Three new investors go through every flow.
-7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due and settles batches. `npm run keeper` does one visit by hand.
+7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due, checks limit orders and settles batches. `npm run keeper` does one visit by hand.
 
 After changing a contract, run `npm run abis` to update `abi.ts`.
 
@@ -65,6 +66,9 @@ Zama limits one transaction to 20M HCU in total and 5M in sequence (depth). Test
 | Take back a deposit | 0.91M (4.6%) | 0.37M (7.4%) |
 | Create, top up or end a plan | 0.75M (3.7%) | 0.37M (7.4%) |
 | Run a plan | 2.51M (12.5%) | 1.53M (30.7%) |
+| Create a limit order | 0 | 0 |
+| Check a limit order to buy | 2.46M (12.3%) | 1.49M (29.7%) |
+| Check a limit order to sell after a dividend | 4.55M (22.7%) | 2.08M (41.7%) |
 
 ## How an order works
 
@@ -82,5 +86,6 @@ If a closed batch can't trade within an hour, it is canceled and `quit` returns 
 - **Hardhat plugin:** version 0.14.2 encrypts and decrypts on development networks only, so the testnet scripts use Zama's SDK directly.
 - **History:** public BSC testnet nodes only serve about a day of events, so the contracts write each account's history to `AccountHistory`. Amounts stay encrypted there. An accountant can read what is written while the account is shared with them.
 - **Small batches:** a lone investor's order is public once it settles, because it is the whole total. The three-investor rule only shortens the wait. An order can be for zero, so three investors don't prove that an amount is hidden.
+- **Limit orders:** the money stays with the investor, who makes `LimitOrders` an operator. A check calls `confidentialTransferFromAndCall`, so the batcher sees the investor as the sender and needs no special rule. Only the keeper and the investor can check an order, because repeated checks of a lone order would reveal its limit. The keeper also sets the prices on testnet, so it has to be trusted not to probe orders that way.
 - **Dividends and orders:** a buyer earns dividends from the moment their batch settles, even before they claim. A seller stops earning when their order joins a batch.
 - **Expired identity checks:** a holder whose check has expired can't move shares, not even to sell them, until they renew it.

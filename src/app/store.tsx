@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { formatUnits, formatUsd, worth } from '../data/amount';
 import { data } from '../data';
-import type { Activity, Amount, Batch, Order, Plan, Portfolio, Quote, Side } from '../data/types';
+import type { Activity, Amount, Batch, LimitOrder, Order, Plan, Portfolio, Quote, Side } from '../data/types';
 import { DataError } from '../data/types';
 import { assets, type Asset } from '../lib/sample';
 
-export type Books = { portfolio: Portfolio; quotes: Record<string, Quote>; orders: Order[]; plans: Plan[]; activity: Activity[]; shared: boolean };
+export type Books = { portfolio: Portfolio; quotes: Record<string, Quote>; orders: Order[]; plans: Plan[]; limits: LimitOrder[]; activity: Activity[]; shared: boolean };
 export type Sheet = { symbol: string; side: Side } | { orderId: string };
 
 type Store = {
@@ -40,9 +40,9 @@ export function StoreProvider({ showPrivacy, children }: { showPrivacy: () => vo
   const refresh = useCallback(async () => {
     const mine = ++latest.current;
     try {
-      const [portfolio, quotes, orders, plans, activity, accountant] = await Promise.all([data.decryptPortfolio(), data.getQuotes(), data.decryptOrders(), data.decryptPlans(), data.decryptActivity(), data.getAccountant()]);
+      const [portfolio, quotes, orders, plans, limits, activity, accountant] = await Promise.all([data.decryptPortfolio(), data.getQuotes(), data.decryptOrders(), data.decryptPlans(), data.decryptLimits(), data.decryptActivity(), data.getAccountant()]);
       if (mine !== latest.current) return;
-      setBooks({ portfolio, quotes, orders, plans, activity, shared: !!accountant });
+      setBooks({ portfolio, quotes, orders, plans, limits, activity, shared: !!accountant });
       setError('');
     } catch (e) { if (mine === latest.current) { setBooks(null); setError(messageOf(e)); } }
   }, []);

@@ -7,6 +7,8 @@ export const toNumber = (a: Amount) => Number(a) / 1e6;
 export const worth = (units: Amount, price: Amount): Amount => (units * price) / ONE;
 export const formatUsd = (a: Amount) => toNumber(a).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const formatUnits = (a: Amount) => toNumber(a).toLocaleString('en-US', { maximumFractionDigits: 6 });
+/** Whether a price is good enough for an order that waits for `limit`. */
+export const reached = (side: 'buy' | 'sell', limit: Amount, price: Amount) => (side === 'buy' ? price <= limit : price >= limit);
 /** Plain digits with no commas, for form fields and spreadsheets. */
 export const plain = (a: Amount) => {
   const size = a < 0n ? -a : a;

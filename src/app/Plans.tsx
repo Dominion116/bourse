@@ -4,6 +4,7 @@ import { formatUsd, parseUsd } from '../data/amount';
 import { data } from '../data';
 import type { Every, Plan } from '../data/types';
 import { assets } from '../lib/sample';
+import { LimitOrders } from './Limits';
 import { OpenOrders } from './Orders';
 import { AssetToken, BusyButton, Choices, Empty, Facts, Field, Page, Problem, Ready } from './parts';
 import { go, href } from './router';
@@ -37,6 +38,7 @@ function Plans({ symbol }: { symbol?: string }) {
       {plans.length ? <ul className="cards">{plans.map((p) => <li key={p.id}><Card plan={p} /></li>)}</ul> : (
         <section className="card"><Empty title="You do not have a plan yet." action={<a className="btn btn--sm" href={href('plans', 'new')}>Create a plan</a>}>Pick something to buy, how much and how often. You can pause it or take your money back at any time.</Empty></section>
       )}
+      <LimitOrders />
       <Dialog open={symbol !== undefined} onClose={() => go('plans')} title="Create a plan." actions={null}>{symbol !== undefined && <Create symbol={symbol} />}</Dialog>
     </div>
   );

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { getAddress, type Address, type Hex } from 'viem';
-import type { Wallet } from '../lib/chain.ts';
+import { abis } from '../abi.ts';
+import { send, type Wallet } from '../lib/chain.ts';
 import { deployBourse } from '../lib/deploy.ts';
 import { keep } from '../lib/keeper.ts';
 import { attest, giveGas } from '../lib/server.ts';
@@ -57,7 +58,7 @@ async function open() {
   };
   const order = async (app: App, symbol: string, side: string, amount: bigint) => { const o = await app.placeOrder({ symbol, side, amount, batchId: (await app.getBatch(symbol, side)).id }, quiet); await tick(); return o; };
   const keeper = async () => { const r = await keep({ chain: t.chain, keeper: t.keeper, fhe: t.fhe, addresses, prices: PRICES, log: quiet }); await tick(); return r; };
-  return { ...t, addresses, visit, join, order, keeper, tick, later };
+  return { ...t, keeper_: t.keeper, addresses, visit, join, order, keeper, tick, later };
 }
 
 void describe('The app on the contracts', () => {
@@ -203,6 +204,46 @@ void describe('The app on the contracts', () => {
     await t.tick();
     assert.deepEqual(await app.decryptPlans(), []);
     assert.equal((await app.decryptPortfolio()).cash, 1_000n * USD - 60n * USD - 40n * USD - 40n * USD);
+  });
+
+  void it('keeps a limit order until its price comes, for a buy and for a sale', async () => {
+    const t = await open(), { app } = await t.join(), now = PRICES.NVDAon!, steps: string[] = [];
+    const create = async (side: string, limit: bigint, amount: bigint, days = 7, symbol = 'NVDAon') => { await app.createLimit({ symbol, side, limit, amount, days }, (s: string) => steps.push(s)); await t.tick(); };
+    const setPrice = async (price: bigint) => { const { stock } = t.addresses.markets[0]; await t.keeper(); await send(t.chain, t.keeper_, { address: t.addresses.board, abi: abis.PriceBoard, functionName: 'setPrices', args: [[stock], [price]] }); await t.tick(); };
+    const states = async () => (await app.decryptLimits()).map((l: App) => [l.id, l.side, l.state]);
+
+    await create('buy', now - 10n * USD, 200n * USD);
+    assert.deepEqual(steps, ['encrypting', 'allowing', 'saving']);
+    let [order] = await app.decryptLimits();
+    assert.deepEqual([order.symbol, order.side, order.limit, order.amount, order.state, order.checked], ['NVDAon', 'buy', now - 10n * USD, 200n * USD, 'waiting', null]);
+    assert.equal((await app.decryptPortfolio()).cash, 1_000n * USD);
+    assert.equal(await app.checkLimit('0'), 'waiting');
+    await t.tick();
+    assert.deepEqual([(await app.decryptOrders()).length, (await app.decryptLimits())[0].checked.price], [0, now]); // A check that joined with zero is not an order.
+    await setPrice(now - 10n * USD);
+    assert.equal(await app.checkLimit('0'), 'placed');
+    await t.tick();
+    const [placed] = await app.decryptOrders();
+    assert.deepEqual([placed.symbol, placed.side, placed.amount, placed.state], ['NVDAon', 'buy', 200n * USD, 'waiting']);
+    assert.deepEqual([await states(), (await app.decryptPortfolio()).cash], [[['0', 'buy', 'placed']], 800n * USD]);
+    await t.later(WINDOW);
+    await app.settleBatch(placed.batchId, quiet); await t.tick();
+    await app.claimOrder(placed.id); await t.tick();
+    const { holdings: [{ units }] } = await app.decryptPortfolio();
+    await app.endLimit('0'); await t.tick();
+    assert.deepEqual(await states(), []);
+
+    // A shorter order does not shorten the permission of a longer one, and a month is within the contract's limit.
+    await create('sell', now, units, 30);
+    await create('sell', now, units, 1);
+    await setPrice(now);
+    assert.equal(await app.checkLimit('1'), 'placed'); await t.tick();
+    assert.equal(await app.checkLimit('2'), 'short'); await t.tick();
+    assert.deepEqual([await states(), (await app.decryptPortfolio()).holdings], [[['2', 'sell', 'waiting'], ['1', 'sell', 'placed']], []]);
+    await t.later(DAY);
+    assert.deepEqual((await states())[0], ['2', 'sell', 'expired']);
+    const { events } = await app.getPublicRecord();
+    assert.deepEqual(events.filter((e: App) => /limit/.test(e.what)).map((e: App) => [e.what, !!e.handle]), [['Created a limit order to sell cNVDAon', true], ['Created a limit order to sell cNVDAon', true], ['Created a limit order to buy cNVDAon', true]]);
   });
 
   void it('shares with an accountant, and stops', async () => {

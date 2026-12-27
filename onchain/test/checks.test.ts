@@ -22,7 +22,7 @@ void describe('Encrypted compute (HCU)', () => {
   /** Runs every step in its most expensive form: accountants are set, balances exist, and dividends are waiting. */
   void it('stays under 80% of the limits in every step', async () => {
     const t = await setup();
-    const { fhevm, cash, asset, buy, sell, vault, alice, bob, carol, accountant, at, networkHelpers } = t;
+    const { fhevm, cash, asset, buy, sell, vault, limits, alice, bob, carol, accountant, at, networkHelpers } = t;
     const measure = async (step: string, tx: Hex | Promise<Hex>) => {
       const { globalHCU, maxHCUDepth } = await fhevm.computeTransactionHCU(await tx);
       rows.push({ step, total: share(globalHCU, LIMIT.total), depth: share(maxHCUDepth, LIMIT.depth) });
@@ -33,6 +33,7 @@ void describe('Encrypted compute (HCU)', () => {
       await t.verify(at(who)); await t.giveCash(who, 5_000n * USD); await t.giveShares(who, 2_000n * USD);
       for (const token of [cash.address, asset.address]) await asset.write.setObserver([at(who), at(accountant)], { ...t.as(who), address: token } as never);
       await cash.write.setOperator([vault.address, 2 ** 40], t.as(who));
+      for (const token of [cash.address, asset.address]) await cash.write.setOperator([limits.address, 2 ** 40], { ...t.as(who), address: token } as never);
     }
     const send = async () => asset.write.confidentialTransfer([at(bob), ...(await t.encrypt(SHARES, asset.address, alice))], t.as(alice));
     await measure('Transfer', send());
@@ -60,6 +61,18 @@ void describe('Encrypted compute (HCU)', () => {
     await t.order(alice, USD);
     await measure('Run a plan', vault.write.run([0n]));
     await measure('End a plan', vault.write.endPlan([0n], t.as(alice)));
+
+    const sealed = async () => {
+      const { encryptedValues: both, inputProof: proof } = await fhevm.client.encryptValues({ values: [{ type: 'uint64', value: 182_400_000n }, { type: 'uint64', value: USD }], contractAddress: limits.address, userAddress: at(alice) });
+      return [...(both as unknown as [Hex, Hex]), proof] as const;
+    };
+    const lastDay = Number(await t.now()) + 86_400;
+    await measure('Create a limit order', limits.write.createOrder([buy.address, lastDay, ...(await sealed())], t.as(alice)));
+    await limits.write.createOrder([sell.address, lastDay, ...(await sealed())], t.as(alice));
+    await measure('Check a limit order to buy', limits.write.check([0n], t.as(alice)));
+    await t.order(bob, SHARES, sell.address, asset.address);
+    await t.declare(40_000n);
+    await measure('Check a limit order to sell after a dividend', limits.write.check([1n], t.as(alice)));
 
     await networkHelpers.time.increase(WINDOW + 90_000); // The price is now too old, so the batch can only be canceled.
     await buy.write.dispatchBatch();

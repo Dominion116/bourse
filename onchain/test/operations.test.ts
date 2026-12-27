@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { encodeAbiParameters, parseEther } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { abis } from '../abi.ts';
-import { reasonOf, send } from '../lib/chain.ts';
+import { reasonOf, send, type Wallet } from '../lib/chain.ts';
 import { deployBourse } from '../lib/deploy.ts';
 import { addressesOf, type Deployment } from '../lib/deployment.ts';
 import { keep } from '../lib/keeper.ts';
@@ -19,7 +19,7 @@ void describe('Deploying and running Bourse', () => {
     const t = await live();
     let saved = 0;
     const addresses = await deployBourse({ ...t.options, save: () => { saved++; } });
-    assert.equal(saved, 9 + 4 * 4);
+    assert.equal(saved, 10 + 4 * 4);
     assert.equal(addresses.markets.length, 4);
     assert.ok(t.deployment.startBlock > 0);
     const block = await t.client.getBlockNumber();
@@ -55,10 +55,10 @@ void describe('Deploying and running Bourse', () => {
     assert.equal(steps.length, 9);
 
     const run = () => keep({ ...t, addresses, prices: PRICES, log: quiet });
-    assert.deepEqual(await run(), { prices: 0, plans: 0, closed: 0, settled: 0, problems: [] }); // The window is still open.
+    assert.deepEqual(await run(), { prices: 0, plans: 0, limits: 0, closed: 0, settled: 0, problems: [] }); // The window is still open.
     await t.networkHelpers.time.increase(WINDOW);
-    assert.deepEqual(await run(), { prices: 0, plans: 0, closed: 1, settled: 1, problems: [] });
-    assert.deepEqual(await run(), { prices: 0, plans: 0, closed: 0, settled: 0, problems: [] });
+    assert.deepEqual(await run(), { prices: 0, plans: 0, limits: 0, closed: 1, settled: 1, problems: [] });
+    assert.deepEqual(await run(), { prices: 0, plans: 0, limits: 0, closed: 0, settled: 0, problems: [] });
   });
 
   void it('updates prices, runs plans that are due and settles what others left behind', async () => {
@@ -98,6 +98,42 @@ void describe('Deploying and running Bourse', () => {
     assert.match(fourth.problems.join(), /NVDAon buy batch 2: StalePrice/);
     const fifth = await visit({ ...PRICES, NVDAon: 151_000_000n });
     assert.deepEqual([fifth.prices, fifth.settled, fifth.problems], [3, 1, []]);
+  });
+
+  void it('checks limit orders after the price moves, and leaves a lonely one longer', async () => {
+    const t = await live();
+    const addresses = await deployBourse(t.options), { chain, a, b } = t, [nvda] = addresses.markets;
+    const create = async (w: Wallet, limit: bigint) => {
+      const { expiry, signature } = await t.statement(w.account.address, addresses.registry);
+      await send(chain, w, { address: addresses.registry, abi: abis.IdentityRegistry, functionName: 'submit', args: [w.account.address, expiry, signature] });
+      await send(chain, w, { address: addresses.usd, abi: abis.MockUSD, functionName: 'faucetAndCall', args: [addresses.cash, 500n * USD, '0x'] });
+      await send(chain, w, { address: addresses.cash, abi: abis.ConfidentialUSD, functionName: 'setOperator', args: [addresses.limits, 2 ** 40] });
+      const { handles, proof } = await t.fhe.encrypt([limit, 100n * USD], addresses.limits, w.account.address), { timestamp } = await t.client.getBlock();
+      await send(chain, w, { address: addresses.limits, abi: abis.LimitOrders, functionName: 'createOrder', args: [nvda.buy, Number(timestamp) + 7 * DAY, handles[0], handles[1], proof] });
+    };
+    const left = async (w: Wallet, id: bigint) => t.fhe.decrypt((await t.client.readContract({ address: addresses.limits, abi: abis.LimitOrders, functionName: 'getOrder', args: [id] })).remaining, addresses.limits, w);
+    const visit = async (nvidia: bigint) => { const r = await keep({ ...t, addresses, prices: { ...PRICES, NVDAon: nvidia }, log: quiet }); return [r.limits, r.problems]; };
+    await create(a, 130n * USD);
+    assert.deepEqual(await visit(141n * USD), [0, []]); // It would be alone.
+    await create(b, 135n * USD);
+    assert.deepEqual(await visit(141n * USD), [2, []]);
+    assert.deepEqual(await visit(134n * USD), [0, []]); // An hour has not passed.
+    await t.networkHelpers.time.increase(3_600);
+    assert.deepEqual(await visit(134n * USD), [2, []]);
+    assert.deepEqual([await left(a, 0n), await left(b, 1n)], [100n * USD, 0n]);
+    await t.networkHelpers.time.increase(3_600);
+    assert.deepEqual(await visit(134n * USD), [0, []]); // The price has not changed.
+    await send(chain, b, { address: addresses.limits, abi: abis.LimitOrders, functionName: 'endOrder', args: [1n] });
+    await t.networkHelpers.time.increase(3_600);
+    await visit(129n * USD);
+    await t.networkHelpers.time.increase(4 * 3_600);
+    await send(chain, a, { address: addresses.cash, abi: abis.ConfidentialUSD, functionName: 'setOperator', args: [addresses.limits, 0] });
+    assert.deepEqual(await visit(129n * USD), [0, []]); // The investor took the permission back, which is not a fault.
+    await send(chain, a, { address: addresses.cash, abi: abis.ConfidentialUSD, functionName: 'setOperator', args: [addresses.limits, 2 ** 40] });
+    assert.deepEqual(await visit(129n * USD), [1, []]);
+    assert.equal(await left(a, 0n), 0n);
+    await t.networkHelpers.time.increase(DAY + 1);
+    assert.deepEqual((await keep({ ...t, addresses, prices: {}, log: quiet })).limits, 0); // The price is too old.
   });
 });
 

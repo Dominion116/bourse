@@ -7,7 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import hre from 'hardhat';
 import { toFunctionSignature, type AbiFunction } from 'viem';
 
-const names = ['MockUSD', 'ConfidentialUSD', 'MockStock', 'BourseAsset', 'IdentityRegistry', 'PriceBoard', 'OracleVenue', 'BuyBatcher', 'SellBatcher', 'PlanVault', 'GasDrip', 'AccountHistory', 'TestIssuer'];
+const names = ['MockUSD', 'ConfidentialUSD', 'MockStock', 'BourseAsset', 'IdentityRegistry', 'PriceBoard', 'OracleVenue', 'BuyBatcher', 'SellBatcher', 'PlanVault', 'LimitOrders', 'GasDrip', 'AccountHistory', 'TestIssuer'];
 type Item = { type: string; name?: string; inputs?: unknown[]; internalType?: string };
 /** Drops the compiler's internal type names, which nothing uses. */
 const plain = (value: unknown): unknown => Array.isArray(value) ? value.map(plain) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'internalType').map(([k, v]) => [k, plain(v)])) : value;
