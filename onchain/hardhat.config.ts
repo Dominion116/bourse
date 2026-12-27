@@ -16,7 +16,7 @@ export default defineConfig({
       type: 'http',
       chainType: 'generic',
       chainId: 97,
-      url: configVariable('BSC_TESTNET_RPC_URL'),
+      url: process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org',
       accounts: [configVariable('DEPLOYER_PRIVATE_KEY')],
     },
   },
