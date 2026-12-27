@@ -6,7 +6,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet, sepolia } from 'viem/chains';
 import type { Chain, Fhe, Wallet } from './chain.ts';
 
-const transport = () => http(process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet-rpc.publicnode.com', { batch: { batchSize: 50 }, retryCount: 5 });
+const transport = () => http(process.env.BSC_TESTNET_RPC_URL ?? 'https://bsc-testnet.bnbchain.org', { batch: { batchSize: 50 }, retryCount: 5 });
 export const client = createPublicClient({ chain: bscTestnet, transport: transport() });
 export const chain: Chain = { client: client as unknown as Chain['client'], confirmations: 2 };
 

@@ -67,7 +67,7 @@ const SECTIONS: Section[] = [
         <li><strong>Cloudflare</strong> hosts this site and runs our server. You can read <Out to="https://www.cloudflare.com/privacypolicy/">Cloudflare’s policy</Out>.</li>
         <li><strong>Privy</strong> handles email sign-in and the wallets that come with it. It is only loaded if you choose email. You can read <Out to="https://www.privy.io/privacy-policy">Privy’s policy</Out>.</li>
         <li><strong>Zama</strong> runs the network that checks your encrypted amounts and lets you decrypt your own. It sees your address and which encrypted values you ask for. The key to those values is split between several operators, and we rely on them to keep their parts secret. You can read <Out to="https://www.zama.org/legal/privacy-policy">Zama’s policy</Out>.</li>
-        <li><strong>PublicNode and BNB Chain</strong> run the nodes that read and send transactions. A node can see your IP address together with the wallet address you look up. You can read <Out to="https://www.publicnode.com/privacy">PublicNode’s policy</Out> and <Out to="https://www.bnbchain.org/en/privacy-policy">BNB Chain’s policy</Out>.</li>
+        <li><strong>BNB Chain and PublicNode</strong> run the nodes that read and send transactions. A node can see your IP address together with the wallet address you look up. You can read <Out to="https://www.publicnode.com/privacy">PublicNode’s policy</Out> and <Out to="https://www.bnbchain.org/en/privacy-policy">BNB Chain’s policy</Out>.</li>
       </ul>
       <p>If you use your own wallet, its maker may collect information as well. These services can work in countries other than yours.</p>
     </>,

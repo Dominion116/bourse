@@ -36,4 +36,4 @@ jobs:
       - run: npm run keeper
         env:
           KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
-          BSC_TESTNET_RPC_URL: ${{ vars.BSC_TESTNET_RPC_URL || 'https://bsc-testnet-rpc.publicnode.com' }}
+          BSC_TESTNET_RPC_URL: ${{ vars.BSC_TESTNET_RPC_URL || 'https://bsc-testnet.bnbchain.org' }}
