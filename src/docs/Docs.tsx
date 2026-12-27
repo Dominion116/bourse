@@ -15,7 +15,7 @@ const SECTIONS: Section[] = [
     id: 'try', title: 'Try it in a few minutes', body: <>
       <p>You do not need any tBNB, because Bourse sends you some for the network fees.</p>
       <ol className="docs__steps">
-        <li><strong>Open the app and sign in.</strong> Then pass the identity check with made-up details, and add test dollars.</li>
+        <li><strong>Open the app and select “Use a test user”.</strong> You can also sign in with an email or your own wallet. Then pass the identity check with made-up details, and add test dollars.</li>
         <li><strong>Buy some NVDAon.</strong> If you are alone in the batch, you can wait for somebody else or go ahead anyway. A batch of one settles after three minutes.</li>
         <li><strong>Settle the batch and claim your shares.</strong> The order window takes you through both.</li>
         <li><strong>Announce a test dividend.</strong> The button is on the Income page. You can claim your part right after it.</li>
@@ -44,7 +44,7 @@ const SECTIONS: Section[] = [
       <ul className="docs__list">
         <li><strong>The identity check gets three things.</strong> They are your address, your country and your date of birth. The server signs an approval and keeps none of them. Your name never leaves your browser.</li>
         <li><strong>The network fee request gets your address.</strong> The contract that pays it out records the address publicly.</li>
-        <li><strong>Privy handles email sign-in.</strong> It receives your email address and looks after the wallet it makes for you. If you connect your own wallet, Privy is not involved.</li>
+        <li><strong>Privy handles email sign-in.</strong> It receives your email address and looks after the wallet it makes for you. If you connect your own wallet or use a test user, Privy is not involved.</li>
       </ul>
       <p>Our <a className="link docs__out" href="/privacy/">privacy policy</a> covers this in full.</p>
     </>,

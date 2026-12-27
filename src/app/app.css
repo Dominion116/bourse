@@ -48,6 +48,8 @@
 .onboard__body strong { font-weight: 600; color: var(--color-ink-strong); overflow-wrap: anywhere; }
 .or { display: flex; align-items: center; gap: 16px; font-size: var(--text-sm); color: var(--color-ink-subtle); }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--color-hairline); }
+.ways { display: grid; gap: 12px; }
+.ways .field__help { margin-block: -4px 4px; text-align: center; }
 .done { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-success-fill); color: var(--color-on-success); }
 .onboard__side { display: none; }
 @media (min-width: 900px) {

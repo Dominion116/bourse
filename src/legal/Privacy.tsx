@@ -27,6 +27,8 @@ const SECTIONS: Section[] = [
       <p>Privy receives your email address, sends you a code and looks after the wallet it makes for you. We can see the email address and the wallet address of our users in our Privy account.</p>
       <h3>When you connect a wallet</h3>
       <p>The app reads your public address. It never sees your private key or your recovery phrase.</p>
+      <h3>When you use a test user</h3>
+      <p>Your browser makes a new wallet and keeps its private key. We never receive that key. We also cannot replace it, so only use a test user to try the app.</p>
       <h3>When you take the identity check</h3>
       <p>Our server receives your wallet address, your country and your date of birth. It checks that you are an adult, signs an approval for your address, and drops the rest. It does not store or log these details. Your name stays in your browser.</p>
       <p>The check is a rehearsal for a test network, so please use made-up details.</p>
@@ -53,6 +55,7 @@ const SECTIONS: Section[] = [
       <ul className="docs__list">
         <li><strong>Your session.</strong> It holds your address, how you signed in, your email address if you used one, and when your identity check runs out. Signing out clears it.</li>
         <li><strong>Your reading permit.</strong> This lets the app decrypt your own amounts. It lasts for a day at most, and closing the tab or signing out removes it.</li>
+        <li><strong>Your test user.</strong> If you use one, its private key stays here after you sign out, so that you can come back to the same account.</li>
         <li><strong>Your display choice.</strong> The app remembers whether you hid your amounts.</li>
         <li><strong>Example data.</strong> The preview keeps its example account here.</li>
       </ul>

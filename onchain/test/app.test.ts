@@ -31,7 +31,7 @@ async function open() {
     const counts = { signatures: 0, gas: 0 }, signer = (session: { address: string }) => ({ session, wallet: async () => wallet });
     const app: App = new ChainData({
       chain: t.chain, addresses, now: () => clock, wait: async () => {}, storage: { read: () => kept.text, write: (text: string) => { kept.text = text; } },
-      wallets: { email: false, connect: async () => signer({ address: wallet.account.address.toLowerCase(), method: 'wallet' } as never), resume: async (session: never) => signer(session), signOut: async () => {}, onLeave: () => {} },
+      wallets: { email: false, test: async () => signer({ address: wallet.account.address.toLowerCase(), method: 'test' } as never), connect: async () => signer({ address: wallet.account.address.toLowerCase(), method: 'wallet' } as never), resume: async (session: never) => signer(session), signOut: async () => {}, onLeave: () => {} },
       secrets: {
         encrypt: t.fhe.encrypt, decryptPublic: t.fhe.decryptPublic, prepare: () => {}, forget: () => { permit = false; },
         async decrypt(pairs: Pair[], user: Address, ask: () => Promise<Wallet>) { if (!permit) { await ask(); permit = true; counts.signatures++; } assert.equal(user, getAddress(wallet.account.address)); const out = []; for (const p of pairs) out.push(await t.fhe.decrypt(p.handle, p.contract, wallet)); return out; },

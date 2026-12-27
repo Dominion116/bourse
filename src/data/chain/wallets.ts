@@ -1,8 +1,8 @@
-import { createWalletClient, custom, getAddress, numberToHex, type Address, type EIP1193Provider } from 'viem';
+import { createWalletClient, custom, getAddress, nonceManager, numberToHex, type Address, type EIP1193Provider, type Hex } from 'viem';
 import type { Wallet } from '../../../onchain/lib/chain.ts';
 import { DataError, type Session } from '../types';
 import type { Signer, Wallets } from './data';
-import { SCAN, network } from './network';
+import { SCAN, network, transport } from './network';
 import type { Email } from './privy';
 
 const PRIVY_APP_ID: string | undefined = import.meta.env.VITE_PRIVY_APP_ID;
@@ -29,6 +29,21 @@ function signerFrom(session: Session, provider: () => Promise<EIP1193Provider>):
 
 type Injected = EIP1193Provider & { on?(event: 'accountsChanged', run: (accounts: Address[]) => void): void };
 const injected = () => (window as { ethereum?: Injected }).ethereum;
+
+const TEST_KEY = 'bourse-test-user';
+let kept: string | null = null;
+/** The key of this browser's test user. It only ever holds test money, and it stays after signing out so that the same account can come back. */
+async function testUser(make: boolean): Promise<Signer | null> {
+  const { generatePrivateKey, privateKeyToAccount } = await import('viem/accounts');
+  try { kept = localStorage.getItem(TEST_KEY) ?? kept; } catch { /* The account then lasts until the tab closes. */ }
+  if (!/^0x[0-9a-f]{64}$/.test(kept ?? '')) {
+    if (!make) return null;
+    kept = generatePrivateKey();
+    try { localStorage.setItem(TEST_KEY, kept); } catch { /* As above. */ }
+  }
+  const account = privateKeyToAccount(kept as Hex, { nonceManager }), wallet = createWalletClient({ account, chain: network, transport: transport() }) as Wallet;
+  return { session: { address: account.address, method: 'test' }, wallet: async () => wallet };
+}
 
 /** An email address, which Privy turns into a wallet, or a wallet that the browser already has. */
 export function browserWallets(): Wallets {
@@ -59,7 +74,9 @@ export function browserWallets(): Wallets {
       await useOurNetwork(wallet);
       return byWallet(address, wallet);
     },
+    async test() { return (await testUser(true))!; },
     async resume(session) {
+      if (session.method === 'test') { const user = await testUser(false); return user?.session.address.toLowerCase() === session.address.toLowerCase() ? user : null; }
       if (session.method === 'email') {
         if (!PRIVY_APP_ID) return null;
         const link = await email();

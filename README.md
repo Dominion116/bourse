@@ -57,11 +57,12 @@ The app screenshots show a real account on BSC testnet, and the shares and dolla
 
 ## Try it
 
-1. Open the [app](https://usebourse.pages.dev/app/) and sign in. Pass the identity check with made-up details, and add test dollars.
-2. Open **Invest** and buy some NVDAon. If you are alone in the batch, it can settle after three minutes.
-3. Select **Settle now**, and then claim your shares.
-4. Open **Income**, announce a test dividend and claim it.
-5. Open **What others see**.
+1. Open the [app](https://usebourse.pages.dev/app/) and select **Use a test user**. You can also sign in with an email or your own wallet.
+2. Pass the identity check, which is filled in for you, and add test dollars.
+3. Open **Invest** and buy some NVDAon. If you are alone in the batch, it can settle after three minutes.
+4. Select **Settle now**, and then claim your shares.
+5. Open **Income**, announce a test dividend and claim it.
+6. Open **What others see**.
 
 > [!TIP]
 > You do not need any tBNB, because Bourse sends you some for the network fees. Encrypting an order can take up to a minute, because your own device does the work.
@@ -142,7 +143,7 @@ All 25 contracts run on BNB Chain testnet (chain 97), and their source code is v
 |---|---|---|
 | Contracts | [`onchain/`](onchain/README.md) | Solidity on FHEVM, OpenZeppelin's confidential contracts (ERC-7984) and Hardhat 3 |
 | App | [`src/`](src) | React, Vite, TypeScript, viem and `@fhevm/sdk`, which runs in a web worker |
-| Sign-in | [`src/data/chain/`](src/data/chain) | Privy for email, or a wallet you already have |
+| Sign-in | [`src/data/chain/`](src/data/chain) | Privy for email, a wallet you already have, or a test user that the browser makes |
 | Server | [`functions/`](functions) | Three Cloudflare Pages functions: the identity check, tBNB for fees, and past prices |
 | Keeper | [`.github/workflows/`](.github/workflows) | A GitHub Actions job that updates prices, runs plans and settles batches. It has no special access to anyone's amounts |
 

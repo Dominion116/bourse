@@ -31,6 +31,8 @@ export type Wallets = {
   sendCode(email: string): Promise<void>;
   confirmCode(email: string, code: string): Promise<Signer>;
   connect(): Promise<Signer>;
+  /** The test user of this browser, which is made on the first visit. */
+  test(): Promise<Signer>;
   /** Finds the wallet of an earlier visit, or null if it is gone. */
   resume(session: Session): Promise<Signer | null>;
   signOut(): Promise<void>;
@@ -148,6 +150,7 @@ export class ChainData implements BourseData {
   sendCode(email: string) { return this.guard('We could not send the code. Check your connection, then try again.', () => this.o.wallets.sendCode(email)); }
   confirmCode(email: string, code: string) { return this.guard('We could not sign you in with that code. Check the six digits, or ask for a new code.', async () => this.enter(await this.o.wallets.confirmCode(email, code))); }
   connectWallet() { return this.guard('Your wallet did not connect. Open it, then try again.', async () => this.enter(await this.o.wallets.connect())); }
+  useTestUser() { return this.guard('We could not open a test account. Check your connection, then try again.', async () => this.enter(await this.o.wallets.test())); }
   async signOut() {
     this.signer = null;
     this.forget();
