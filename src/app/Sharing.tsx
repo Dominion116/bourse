@@ -65,7 +65,7 @@ function Accountant() {
       <div className="split-view__rest">
         <section className="card" aria-labelledby="scope-title">
           <h2 id="scope-title">What an accountant can do</h2>
-          <ul className="plain-list card__note"><li>They can read your balances, your dividends and the size of your orders.</li><li>They cannot buy, sell or move anything.</li><li>They cannot add anybody else.</li><li>They cannot read the amounts in your plans.</li></ul>
+          <ul className="plain-list card__note"><li>They can read your balances, your dividends and the size of your orders.</li><li>They cannot buy, sell or move anything.</li><li>They cannot add anybody else.</li><li>They can see money that goes into or out of your plans, but not how a plan is set up.</li><li>They cannot read the price of a limit order.</li></ul>
         </section>
       </div>
       <Dialog open={asking === 'share'} onClose={close} title={`Let ${short} read your account?`} actions={<><button type="button" className="btn btn--secondary" onClick={close}>Keep it private</button><BusyButton type="button" busy={task.busy} onClick={() => share()}>Share my account</BusyButton></>}>

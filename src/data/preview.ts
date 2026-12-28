@@ -1,5 +1,5 @@
 import { assets } from '../lib/sample';
-import { ONE, formatUsd, reached, toAmount, worth } from './amount';
+import { ONE, formatUsd, reached, toAmount, tokenName, worth } from './amount';
 import { worthByDay } from './ledger';
 import { buildExample, exampleClients } from './example';
 import { DAY, isoDay, priceHistory } from './prices';
@@ -363,14 +363,14 @@ class PreviewData implements BourseData {
       const by = a.kind === 'plan-buy' ? 'A plan joined' : 'Joined';
       // Money is still an ordinary public token at the moment it is wrapped, so this one amount is visible.
       if (a.kind === 'deposit') add(a.id, a.date, `Wrapped ${formatUsd(a.cash)} into cUSD`, false);
-      else if (a.kind === 'dividend') add(a.id, a.date, `Claimed a dividend from c${a.symbol}`);
-      else if (a.kind === 'plan-fund') add(a.id, a.date, `Put money into a plan for c${a.symbol}`);
-      else if (a.kind === 'plan-return') add(a.id, a.date, `Took money out of a plan for c${a.symbol}`);
-      else { add(a.id, placed, `${by} a ${a.kind === 'sell' ? 'sell' : 'buy'} batch for c${a.symbol}`); add(a.id, a.date, `Claimed from a ${a.kind === 'sell' ? 'sell' : 'buy'} batch for c${a.symbol}`); }
+      else if (a.kind === 'dividend') add(a.id, a.date, `Claimed a dividend from ${tokenName(a.symbol)}`);
+      else if (a.kind === 'plan-fund') add(a.id, a.date, `Put money into a plan for ${tokenName(a.symbol)}`);
+      else if (a.kind === 'plan-return') add(a.id, a.date, `Took money out of a plan for ${tokenName(a.symbol)}`);
+      else { add(a.id, placed, `${by} a ${a.kind === 'sell' ? 'sell' : 'buy'} batch for ${tokenName(a.symbol)}`); add(a.id, a.date, `Claimed from a ${a.kind === 'sell' ? 'sell' : 'buy'} batch for ${tokenName(a.symbol)}`); }
     }
-    for (const o of orders) if (o.state !== 'claimed') add(o.id, o.placedAt, `${o.planId ? 'A plan joined' : 'Joined'} a ${o.side} batch for c${o.symbol}`);
-    for (const p of plans) add(p.id, p.nextRun, `A plan for c${p.symbol} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}`, false);
-    for (const l of limits) add(l.id, l.createdAt, `Created a limit order to ${l.side} c${l.symbol}`);
+    for (const o of orders) if (o.state !== 'claimed') add(o.id, o.placedAt, `${o.planId ? 'A plan joined' : 'Joined'} a ${o.side} batch for ${tokenName(o.symbol)}`);
+    for (const p of plans) add(p.id, p.nextRun, `A plan for ${tokenName(p.symbol)} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}`, false);
+    for (const l of limits) add(l.id, l.createdAt, `Created a limit order to ${l.side} ${tokenName(l.symbol)}`);
     if (accountant) add('accountant', accountant.since, `Named ${accountant.address} as an observer`, false);
     return {
       balances: [{ symbol: 'cUSD', units: cash }, ...holdings, { symbol: 'Set aside', units: BigInt(orders.length + activity.length) }].map(({ symbol, units }) => ({ symbol, handle: handle(`${symbol}|${units}`) })),

@@ -63,7 +63,7 @@ export function LimitForm({ asset, side, onDone, onBusy }: { asset: Asset; side:
       <p className="note">{now ? `The price is already ${buying ? 'at or below' : 'at or above'} your limit, so this order is placed at its next check.` : `Your ${buying ? 'cash stays' : `${name} stay`} in your account until the price gets there.`} The order then joins a batch and trades at the price when that batch settles, which can differ a little from your limit.</p>
       {task.error && <Problem>{task.error}</Problem>}
       <BusyButton busy={false}>Create this limit order</BusyButton>
-      <p className="field__help">Only you can read the price and the amount. People can see that you have a limit order to {side} {asset.symbol}, and when it ends.</p>
+      <p className="field__help">Only you can read the price. If you share your account, your accountant can read the size once the order is placed. People can see that you have a limit order to {side} {asset.symbol}, and when it ends.</p>
     </form>
   );
 }

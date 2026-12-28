@@ -52,7 +52,8 @@ This table goes in the README and in the app's "Who can see this" sheet. It answ
 | Your balance of each stock and of cash | You, and your accountant if you shared | Nothing |
 | The amount of each buy or sell order | You, and your accountant while you share | That your address joined a buy (or sell) batch for that asset |
 | Your dividends due and received | You, and your accountant if you shared | The dividend rate per share |
-| Your plan's amount per period and remaining budget | You | That a plan exists and when it runs |
+| Your plan's amount per period and remaining budget | You. An accountant you share with sees the money you put in or take out, and the shares you claim | That a plan exists and when it runs |
+| Your limit order's price and amount | You. An accountant you share with sees the size once the order is placed | That it exists, for which asset, when it is checked and when it ends |
 | The money you add | Everyone, as it arrives | The amount is public while it is wrapped into cUSD, and encrypted after that |
 | Which accountant you chose | Everyone | The address you named, but not what it can read |
 | The total of each settlement batch | Everyone, after settlement | It's needed to execute the swap. Hidden in a crowd: see the minimum batch size below |
@@ -176,15 +177,15 @@ Added after the first release. An order holds an encrypted limit and an encrypte
 |---|---|
 | Contracts | Hardhat `^3.20.0`, `@fhevm/hardhat-plugin-v3` `^0.14.1`, `@fhevm/solidity` `^0.14.9`, `@fhevm/sdk` `^0.14.9` (as in Zama's template); `@openzeppelin/confidential-contracts` 0.5.3, `@openzeppelin/contracts` `^5.6.1` |
 | Frontend | React `^19.3.1`, Vite `^8.3.6`, TypeScript `^5.9.3`, plain CSS; `viem` `^2.57.16`; `@zama-fhe/sdk` 3.10.0 (has the `bscTestnet` preset); `@privy-io/react-auth` `^3.52.2` |
-| Server | Cloudflare Pages functions in the same project: `/api/attest` (identity signature), `/api/gas` (tBNB drip). The `GasDrip` contract holds the tBNB and enforces once a day per address and a daily total, so the server needs no database |
-| Keeper | A GitHub Actions workflow every 5 minutes: dispatches batches, finalizes them through the relayer, runs plans that are due, updates prices |
+| Server | Cloudflare Pages functions in the same project: `/api/attest` (identity signature), `/api/gas` (tBNB drip), `/api/history` (past prices for the charts). The `GasDrip` contract holds the tBNB and enforces once a day per address and a daily total, so the server needs no database |
+| Keeper | A GitHub Actions workflow every 5 minutes: dispatches batches, finalizes them through the relayer, runs plans that are due, checks limit orders, updates prices |
 | Hosting | Cloudflare Pages for the app. Nothing heavy runs on this PC: Hardhat, tests and the dev server run in a GitHub Codespace (`.devcontainer`) |
 
 **Version catch:** OpenZeppelin 0.5.3 expects `@fhevm/solidity` 0.11.1, which has no BSC config. Day 1 tries 0.5.3 against 0.14.9 using an npm `overrides` entry. If it doesn't compile, copy the files we need into `contracts/vendor/oz/`, keeping their MIT headers: ERC7984, the wrapper, `BatcherConfidential`, `ERC7984Restricted`, `ERC7984ObserverAccess`, `FHESafeMath`. Then fix the imports. **Result (25 Dec):** the `overrides` entry works, so nothing is copied.
 
 **Other Day 1 results (25 Dec):**
 - `FHE.mulDiv` works for dividends. A transfer that settles both sides uses 24% of the HCU limit and 42% of the depth limit. A batch claim is the deepest step, at 46%.
-- BSC testnet: Zama's contracts are live and its relayer accepts our encrypted input. The deploy and decrypt round trip still needs a funded key.
+- BSC testnet: Zama's contracts are live and its relayer accepts our encrypted input. The contracts are deployed there, and the full round trip works (27 Dec).
 - On BNB Chain, the SDK also needs an Ethereum connection (Sepolia for testnet) to verify Zama's encryption key.
 - The app uses `@fhevm/sdk` 0.14.10 as well, instead of `@zama-fhe/sdk`, because it is proven on chain 97.
 - Public testnet nodes keep about a day of events, so an `AccountHistory` contract stores each account's encrypted history. A `TestIssuer` contract lets a judge announce a test dividend.
@@ -197,7 +198,7 @@ Added after the first release. An order holds an encrypted limit and an encrypte
 2. **Onboarding:** sign in, verify identity (testnet: instant), get test money and gas.
 3. **Home:** portfolio value (decrypted locally), holdings, cash, income, and the privacy badge.
 4. **Asset:** price chart (public), your position, buy and sell.
-5. **Order sheet:** amount, the batch's countdown and investor count, a lone-investor warning, "Settle now", then claim.
+5. **Order sheet:** amount, today's price or a limit price, the batch's countdown and investor count, a lone-investor warning, "Settle now", then claim.
 6. **Activity:** decrypted trades, fills, dividends, plan runs.
 7. **Plans:** create, pause, top up and withdraw a budget.
 8. **Income:** dividends owed and claimed, claim button.
@@ -235,5 +236,5 @@ The interface comes first. Phases 1 and 2 build every screen against a mock data
 | Mock tokens share mainnet symbols | "Testnet mock" in every token name and on every screen. Ondo's documented symbols are used; Day 1 confirms the three are live on BNB mainnet |
 
 ## 9. Open questions
-1. **Name and team:** keep "Bourse"? Solo or with a team? The rules don't state a team size.
+1. **Team:** solo or with a team? The rules don't state a team size. The name stays "Bourse".
 2. **Rules nobody wrote down:** whether code written before the hackathon is allowed, entering several tracks, eligibility or ID checks, and video rules. Worth one email to developer@zama.org.

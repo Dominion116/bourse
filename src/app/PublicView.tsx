@@ -1,4 +1,4 @@
-import { worth } from '../data/amount';
+import { tokenName, worth } from '../data/amount';
 import { data } from '../data';
 import { cash as cashAsset } from '../lib/sample';
 import { unfinished } from './Orders';
@@ -45,7 +45,7 @@ function Compare() {
         <section className="compare__side" data-theme="dark" aria-labelledby="theirs-title">
           <h2 id="theirs-title">Others see this.</h2>
           <p className="figure mono" title={session.address}>{shortAddress(session.address)}</p>
-          <ul>{rows.map((r) => <li key={r.symbol}>{token(r.symbol)}<p className="rows__name">{findAsset(r.symbol) ? `c${r.symbol}` : r.symbol}</p><p className="compare__value"><strong>encrypted</strong><span className="subtle mono" title={handle(r.symbol)}>{shortHandle(handle(r.symbol))}</span></p></li>)}</ul>
+          <ul>{rows.map((r) => <li key={r.symbol}>{token(r.symbol)}<p className="rows__name">{findAsset(r.symbol) ? tokenName(r.symbol) : r.symbol}</p><p className="compare__value"><strong>encrypted</strong><span className="subtle mono" title={handle(r.symbol)}>{shortHandle(handle(r.symbol))}</span></p></li>)}</ul>
         </section>
       </div>
       <section className="card" aria-labelledby="record-title">

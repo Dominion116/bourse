@@ -96,11 +96,13 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'mainnet', title: 'What changes on mainnet', body: <>
-      <p>The real tokens already trade on BNB Chain mainnet. Moving there means replacing three test parts:</p>
+      <p>The real tokens already trade on BNB Chain mainnet. Moving there means five changes:</p>
       <ul className="docs__list">
         <li>A licensed identity provider would replace our test check.</li>
         <li>The issuer’s own mint, or an exchange, would replace our test venue.</li>
         <li>Real tokens and stablecoins would replace the mocks.</li>
+        <li>A network of price oracles would replace the single keeper that sets prices today.</li>
+        <li>An independent audit would check the contracts, and a multisig would own them.</li>
       </ul>
       <p>Hiding which asset an address trades is not part of this version. It would need one batch that covers every asset at once.</p>
     </>,
