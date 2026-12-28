@@ -25,3 +25,6 @@ export function parseAmount(text: string, decimals = 6): Amount | null {
   return amount > 0n ? amount : null;
 }
 export const parseUsd = (text: string) => parseAmount(text, 2);
+
+/** The symbol of an asset's encrypted token onchain. The fund has a longer name in the app than it has there. */
+export const tokenName = (symbol?: string) => (symbol === 'T-bill fund' ? 'cTBILL' : `c${symbol}`);

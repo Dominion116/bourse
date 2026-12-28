@@ -79,8 +79,8 @@ To look around without an account, open the [app with example data](https://useb
 | Your balances | You, and your accountant if you share | Nothing |
 | The size of each order | You, and your accountant while you share | That your address joined a batch for that asset |
 | Your dividends | You, and your accountant if you share | The dividend for each share |
-| Your plans | Only you | That a plan exists and when it runs |
-| Your limit orders | Only you | That one exists, for which asset, when it is checked and when it ends |
+| Your plans | Only you. If you share, your accountant can see the money you put in or take out, and the shares you claim | That a plan exists and when it runs |
+| Your limit orders | Only you. If you share, your accountant can read the size once the order is placed, but never the price | That one exists, for which asset, when it is checked and when it ends |
 | The money you add | Everyone | The amount, as it arrives. It is encrypted after that |
 | The total of a batch | Everyone, once it settles | The total, which is needed to trade |
 | The total held in an asset | Everyone | The sum of what all investors hold |
@@ -117,6 +117,8 @@ sequenceDiagram
 Anyone can settle a batch that is ready. A keeper can do it for people who leave, so an order never depends on somebody staying on the page. If a closed batch cannot trade within an hour, it is canceled and everyone can take their money back.
 
 ### How a limit order hides its price
+
+![Two limit orders for Apple. One waits to sell at a higher price, and the other has been placed because the price was right](.github/images/limit-orders.png)
 
 A limit order stores an encrypted price and an encrypted amount, and the money stays in your account. After the public price changes, the keeper asks the `LimitOrders` contract to check it:
 

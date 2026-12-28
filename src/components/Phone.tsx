@@ -91,7 +91,7 @@ export function AssetScreen({ interactive }: { interactive?: boolean }) {
         <p className="phone__meta">Your shares are worth {usd(asset.units * asset.price)}. This number is decrypted on your device and shown only to you.</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5em' }}>
-        {[['Dividend', '$0.01 a share'], ['Network', 'BNB Chain']].map(([k, v]) => <div key={k} className="phone__panel"><p className="phone__meta">{k}</p><p className="phone__name" style={{ fontSize: '0.8em' }}>{v}</p></div>)}
+        {[['Dividend', `${usd(asset.dividend!)} a share`], ['Network', 'BNB Chain']].map(([k, v]) => <div key={k} className="phone__panel"><p className="phone__meta">{k}</p><p className="phone__name" style={{ fontSize: '0.8em' }}>{v}</p></div>)}
       </div>
     </>
   );
@@ -226,7 +226,7 @@ export function IncomeScreen() {
 }
 
 export function ShareScreen({ shared, onChange }: { shared: boolean; onChange: (next: boolean) => void }) {
-  const rows = [['Your balances', shared], ['Your order sizes', shared], ['Your plan amounts', false]] as const;
+  const rows = [['Your balances', shared], ['Your order sizes', shared], ['Your limit prices', false]] as const;
   return (
     <>
       <span className="phone__grab" />

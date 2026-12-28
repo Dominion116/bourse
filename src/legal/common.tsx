@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /** Change this whenever the meaning of either page changes. */
-export const UPDATED = 'December 27, 2026';
+export const UPDATED = 'December 28, 2026';
 /** Where people can write to us. An email address or a web address works, and both pages show it as soon as it is set. */
 const CONTACT: string = '';
 

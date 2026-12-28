@@ -3,7 +3,7 @@ import { abis } from '../../../onchain/abi.ts';
 import { reasonOf, send, type Chain, type Fhe, type Wallet } from '../../../onchain/lib/chain.ts';
 import { WINDOW, type Addresses, type Market } from '../../../onchain/lib/deployment.ts';
 import { settleBatch } from '../../../onchain/lib/keeper.ts';
-import { formatUsd, reached, toAmount } from '../amount';
+import { formatUsd, reached, toAmount, tokenName } from '../amount';
 import { worthByDay } from '../ledger';
 import { DAY, isoDay } from '../prices';
 import {
@@ -267,7 +267,7 @@ export class ChainData implements BourseData {
         id, symbol, side, limit: clear[at[0]], amount: clear[at[1]], createdAt: millis(createdAt), expiry: millis(expiry), checked: checkedAt ? { at: millis(checkedAt), price: checkedPrice } : null,
         state: !clear[at[2]] ? 'placed' : millis(expiry) <= this.now() ? 'expired' : 'waiting',
       })).reverse(),
-      limitEvents: rawLimits.map((l) => ({ id: `limit-${l.id}`, date: millis(l.createdAt), what: `Created a limit order to ${l.side} c${l.symbol}`, handle: l.limit })),
+      limitEvents: rawLimits.map((l) => ({ id: `limit-${l.id}`, date: millis(l.createdAt), what: `Created a limit order to ${l.side} ${tokenName(l.symbol)}`, handle: l.limit })),
       accountant: accountant ? { address: accountant, since: millis(sharedSince), ...(watchers.some((w) => !same(w, accountant)) && { partial: true }) } : null,
       handles: [{ symbol: 'cUSD', handle: tokens.cash.balance }, ...tokens.held.map((h) => ({ symbol: h.market.app, handle: h.balance })), { symbol: 'Set aside', handle: plans[0]?.remaining ?? waiting?.amount ?? '0x' }],
     };
@@ -562,17 +562,17 @@ export class ChainData implements BourseData {
       for (const id of new Set(entries.filter((e) => e.kind.startsWith('plan-') && e.kind !== 'plan-join').map((e) => e.ref))) planSymbol.set(id, this.atBatcher((await this.client.readContract({ address: this.o.addresses.vault, abi: abis.PlanVault, functionName: 'getPlan', args: [id] })).batcher).symbol);
       const say = (e: RawEntry) => {
         if (e.kind === 'deposit') return `Wrapped ${formatUsd(BigInt(e.amount))} into cUSD`;
-        if (e.kind === 'dividend') return `Claimed a dividend from c${this.markets.find((m) => same(m.asset, e.source))!.app}`;
-        if (e.kind === 'plan-fund') return `Put money into a plan for c${planSymbol.get(e.ref)}`;
-        if (e.kind === 'plan-return') return `Took money out of a plan for c${planSymbol.get(e.ref)}`;
-        const { symbol, side } = this.atBatcher(e.source), batch = `a ${side} batch for c${symbol}`;
+        if (e.kind === 'dividend') return `Claimed a dividend from ${tokenName(this.markets.find((m) => same(m.asset, e.source))!.app)}`;
+        if (e.kind === 'plan-fund') return `Put money into a plan for ${tokenName(planSymbol.get(e.ref))}`;
+        if (e.kind === 'plan-return') return `Took money out of a plan for ${tokenName(planSymbol.get(e.ref))}`;
+        const { symbol, side } = this.atBatcher(e.source), batch = `a ${side} batch for ${tokenName(symbol)}`;
         return e.kind === 'join' ? `Joined ${batch}` : e.kind === 'plan-join' ? `A plan joined ${batch}` : e.kind === 'claim' ? `Claimed from ${batch}` : `Took a deposit back from ${batch}`;
       };
       return {
         balances: handles, link: this.o.scan && `${this.o.scan}/address/${this.me}`,
         events: [
           ...entries.map((e, i) => ({ id: String(i), date: e.at, what: say(e), handle: e.kind === 'deposit' ? undefined : e.amount })),
-          ...plans.map((p) => ({ id: `plan-${p.id}`, date: p.nextRun, what: `A plan for c${p.symbol} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}` })),
+          ...plans.map((p) => ({ id: `plan-${p.id}`, date: p.nextRun, what: `A plan for ${tokenName(p.symbol)} ${p.paused ? 'is paused' : `runs next, and then ${EVERY_NAME[p.every]}`}` })),
           ...limitEvents,
           ...(accountant ? [{ id: 'accountant', date: accountant.since, what: `Named ${accountant.address} as an observer` }] : []),
         ].sort((a, b) => b.date - a.date),

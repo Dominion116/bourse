@@ -164,8 +164,8 @@ void describe('The app on the contracts', () => {
 
     const record = await app.getPublicRecord();
     assert.deepEqual(record.events.map((e: App) => [e.what, !!e.handle]).reverse(), [
-      ['Wrapped $1,000.00 into cUSD', false], ['Joined a buy batch for cT-bill fund', true], ['Joined a buy batch for cT-bill fund', true], ['Claimed from a buy batch for cT-bill fund', true],
-      ['Joined a sell batch for cT-bill fund', true], ['Claimed from a sell batch for cT-bill fund', true],
+      ['Wrapped $1,000.00 into cUSD', false], ['Joined a buy batch for cTBILL', true], ['Joined a buy batch for cTBILL', true], ['Claimed from a buy batch for cTBILL', true],
+      ['Joined a sell batch for cTBILL', true], ['Claimed from a sell batch for cTBILL', true],
     ]);
     assert.equal(record.balances[0].handle, await t.client.readContract({ address: t.addresses.cash, abi: (await import('../abi.ts')).abis.ConfidentialUSD, functionName: 'confidentialBalanceOf', args: [address] }));
   });
