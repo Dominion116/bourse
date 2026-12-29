@@ -37,7 +37,7 @@ export const radii = [
 ];
 
 export const voice = [
-  ['Own US stocks and keep the numbers to yourself.', 'Unlock seamless, next-gen investing.'],
+  ['Buy US stocks without showing anyone how much you own.', 'Unlock seamless, next-gen investing.'],
   ['A batch settles once three investors have joined it.', 'Lightning-fast settlement.'],
   ['You need more cash to place this order.', 'Oops! Something went wrong.'],
   ['Bourse cannot read your balance.', 'Bank-grade security you can trust.'],

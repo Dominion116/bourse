@@ -6,6 +6,7 @@
 .hero__copy { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding-block-start: clamp(12px, 3svh, 32px); pointer-events: none; }
 .hero__copy > .btn { pointer-events: auto; }
 .hero__lede { font-size: clamp(1rem, 0.9rem + 0.4vw, 1.1875rem); font-weight: 500; color: var(--color-ink-strong); text-wrap: balance; }
+.hero__note { margin-block-start: 10px; font-size: var(--text-sm); color: var(--color-ink); text-wrap: balance; }
 .hero__word { display: flex; justify-content: center; font-size: var(--text-wordmark); line-height: 1; letter-spacing: 0.03em; overflow: clip; overflow-clip-margin: 0; height: 1.04em; margin-block: 0 clamp(4px, 1svh, 12px); }
 .hero__word span { display: block; }
 .hero__phones { --p: 0; position: relative; z-index: 2; flex: 1; min-height: 210px; margin-block-start: clamp(20px, 3.4svh, 36px); pointer-events: none; }
@@ -16,8 +17,9 @@
 .hero__band { position: absolute; inset-inline: 0; inset-block-end: 0; z-index: 1; }
 @media (max-width: 639px) {
   .hero__coin { scale: 0.66; }
-  .hero__coin:nth-child(2) { left: 13% !important; top: 41% !important; }
-  .hero__coin:nth-child(4) { left: 83% !important; top: 37% !important; }
+  .hero__coin:nth-child(2) { left: 3% !important; top: 27% !important; }
+  .hero__coin:nth-child(4) { left: 97% !important; top: 27% !important; }
+  .hero__coin:nth-child(5) { top: 50% !important; }
   .hero__phone--a { transform: translateX(calc(-31% - var(--p) * 10%)) rotate(-4deg); }
   .hero__phone--b { transform: translate(calc(31% + var(--p) * 10%), 5%) rotate(6deg); }
 }
@@ -25,7 +27,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .hero__lede { animation: fade 500ms var(--ease-out) both; }
   .hero__word span { animation: rise 800ms var(--ease-out-expo) calc(100ms + var(--i) * 60ms) both; }
-  .hero__cta { animation: fade 500ms var(--ease-out) 650ms both; }
+  .hero__cta, .hero__note { animation: fade 500ms var(--ease-out) 650ms both; }
   .hero__coin { animation: drift 1100ms var(--ease-out-expo) calc(150ms + var(--i) * 50ms) both; }
   .hero__phone--a > div { animation: phone-a 1300ms var(--ease-out-expo) 200ms both; }
   .hero__phone--b > div { animation: phone-b 1300ms var(--ease-out-expo) 200ms both; }

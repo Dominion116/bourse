@@ -36,13 +36,14 @@ const SECTIONS: Section[] = [
     id: 'account', title: 'Your account and your wallet', body: <>
       <p>You are responsible for your wallet, your email account and your device. Anyone who controls them can use your account. We cannot recover a lost private key, and we never ask for one.</p>
       <p>If you sign in with an email, Privy provides your wallet, and its own terms apply to that service.</p>
+      <p>If you use a test account, its wallet is kept only in your browser. Clearing the browser’s data removes it for good, so never send real money to it.</p>
     </>,
   },
   {
     id: 'orders', title: 'Orders and the blockchain', body: <>
       <ul className="docs__list">
         <li><strong>Transactions are final.</strong> We cannot cancel or reverse one. An order cannot be taken back once it has joined a batch, unless that batch is canceled.</li>
-        <li><strong>Orders settle in batches.</strong> Everyone in a batch gets the same price. That price is set when the batch trades, so it can differ from the one you saw when you ordered. It includes a small spread that the app shows you.</li>
+        <li><strong>Orders settle in batches, which are groups of orders.</strong> Everyone in a batch gets the same price. That price is set when the batch trades, so it can differ from the one you saw when you ordered. It includes a small spread that the app shows you.</li>
         <li><strong>A limit is not a guaranteed price.</strong> A limit order is placed once the price reaches your limit, and it then trades at the price when its batch settles. It may also not be checked at every price.</li>
         <li><strong>A batch can be delayed or canceled.</strong> If it is canceled, you can take back what you put in.</li>
         <li><strong>Privacy has limits.</strong> Your address and your activity are public, and a small batch can reveal the size of an order. The <a className="link docs__out" href="/docs/#limits">docs explain where the privacy ends</a>.</li>

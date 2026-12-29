@@ -186,7 +186,7 @@ export function DesignSystem() {
           <Section id="controls" title="Controls say what they do." lede="Every button begins with a verb. Press one, or move through them with the Tab key, to see each state.">
             <Block title="There are four button styles, and each view fills only one.">
               <div className="ds__row">
-                <button type="button" className="btn">Start investing</button>
+                <button type="button" className="btn">Try it with test money</button>
                 <button type="button" className="btn btn--accent">Settle this batch</button>
                 <button type="button" className="btn btn--secondary">Compare both views</button>
                 <button type="button" className="btn btn--ghost">Cancel this order</button>

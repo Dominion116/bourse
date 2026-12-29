@@ -21,8 +21,8 @@ export function Landing() {
         <Facts />
         <section className="public container" id="public" aria-labelledby="public-title">
           <div className="split">
-            <h2 id="public-title" className="display public__title">BscScan sees that you traded. Only you see how much.</h2>
-            <p className="split__lede">This is one account seen from both sides. Drag the handle to compare what you can read with what everyone else can read.</p>
+            <h2 id="public-title" className="display public__title">The public record shows that you traded. Only you see how much.</h2>
+            <p className="split__lede">This is one account seen from both sides. Drag the handle to compare what you can read with what everyone else can read. If you want to, you can also let an accountant read yours.</p>
           </div>
           <ViewSlider />
         </section>
@@ -37,7 +37,7 @@ export function Landing() {
       </main>
       <Band lines={footerLines} />
       <Footer />
-      <StickyCta href={APP_URL}>Start investing</StickyCta>
+      <StickyCta href={APP_URL}>Try it with test money</StickyCta>
     </>
   );
 }
