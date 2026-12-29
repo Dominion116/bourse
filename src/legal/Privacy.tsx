@@ -27,8 +27,8 @@ const SECTIONS: Section[] = [
       <p>Privy receives your email address, sends you a code and looks after the wallet it makes for you. We can see the email address and the wallet address of our users in our Privy account.</p>
       <h3>When you connect a wallet</h3>
       <p>The app reads your public address. It never sees your private key or your recovery phrase.</p>
-      <h3>When you use a test user</h3>
-      <p>Your browser makes a new wallet and keeps its private key. We never receive that key. We also cannot replace it, so only use a test user to try the app.</p>
+      <h3>When you use a test account</h3>
+      <p>Your browser makes a new wallet and keeps its private key. We never receive that key, and we cannot replace it. If you clear your browser’s data, the wallet is gone. Only use a test account to try the app, and never send real money to it.</p>
       <h3>When you take the identity check</h3>
       <p>Our server receives your wallet address, your country and your date of birth. It checks that you are an adult, signs an approval for your address, and drops the rest. It does not store or log these details. Your name stays in your browser.</p>
       <p>The check is a rehearsal for a test network, so please use made-up details.</p>
@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
       <ul className="docs__list">
         <li>your wallet address, and the date your identity check runs out</li>
         <li>the amount of test money you add, as it arrives</li>
-        <li>which batches your address joins, for which asset, and when</li>
+        <li>which batches (groups of orders) your address joins, for which asset, and when</li>
         <li>that you have a plan, and when it runs</li>
         <li>that you have a limit order, for which asset, when it is checked and when it ends</li>
         <li>the address of the accountant you share with</li>
@@ -56,7 +56,7 @@ const SECTIONS: Section[] = [
       <ul className="docs__list">
         <li><strong>Your session.</strong> It holds your address, how you signed in, your email address if you used one, and when your identity check runs out. Signing out clears it.</li>
         <li><strong>Your reading permit.</strong> This lets the app decrypt your own amounts. It lasts for a day at most, and closing the tab or signing out removes it.</li>
-        <li><strong>Your test user.</strong> If you use one, its private key stays here after you sign out, so that you can come back to the same account.</li>
+        <li><strong>Your test account.</strong> If you use one, its private key stays only here. It remains after you sign out, so that you can come back to the same account.</li>
         <li><strong>Your display choice.</strong> The app remembers whether you hid your amounts.</li>
         <li><strong>Example data.</strong> The preview keeps its example account here.</li>
       </ul>
@@ -87,7 +87,7 @@ const SECTIONS: Section[] = [
       <p>Depending on where you live, the law may give you the right to see, correct, delete or move your information, or to object to how it is used. You can use these rights with us wherever you live.</p>
       <ul className="docs__list">
         <li><strong>We can delete your Privy account.</strong> That removes your email address and your access to the wallet made for you, so move anything you want to keep first.</li>
-        <li><strong>You can delete what is in your browser.</strong> Sign out, or clear the data for this site.</li>
+        <li><strong>You can delete what is in your browser.</strong> Sign out, or clear the data for this site. Clearing the data also removes the wallet of a test account for good.</li>
         <li><strong>We cannot delete anything from the blockchain.</strong> You can stop sharing with an accountant, but they may keep what they could already read.</li>
       </ul>
       <p>You can also complain to the data protection authority where you live.</p>

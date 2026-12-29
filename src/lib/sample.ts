@@ -7,7 +7,7 @@ export const assets: Asset[] = [
   { symbol: 'TSLAon', name: 'Tesla', mark: 'tesla', tone: '#e31937', ink: '#ffffff', price: 341.2, units: 4, change: -1.14, handle: '0xe290c7…05af', about: 'This token follows the share price of Tesla, which makes electric cars and batteries. Tesla does not pay a dividend.' },
   { symbol: 'T-bill fund', name: 'US Treasury bills', mark: 'treasury', tone: '#4355d6', price: 1.03, units: 1000, change: 0.01, handle: '0x5cd816…b3e8', about: 'This fund holds short-term loans to the US government. It pays no dividend, because the interest makes its price rise a little every day.' },
 ];
-export const cash: { symbol: string; name: string; mark: string; tone: string; ink?: string; value: number; handle: string } = { symbol: 'cUSD', name: 'Cash', mark: 'coin', tone: '#0b6b2a', value: 640.2, handle: '0xa4076d…e21b' };
+export const cash: { symbol: string; name: string; mark: string; tone: string; ink?: string; value: number; handle: string } = { symbol: 'Cash', name: 'Cash', mark: 'coin', tone: '#0b6b2a', value: 640.2, handle: '0xa4076d…e21b' };
 
 export const usd = (n: number) => n.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 export const total = assets.reduce((sum, a) => sum + a.price * a.units, cash.value);

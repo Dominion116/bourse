@@ -6,7 +6,7 @@ import './view-slider.css';
 
 const rows = [
   ...assets.map((a) => ({ ...a, amount: a.units.toLocaleString('en-US'), unit: a.symbol === 'T-bill fund' ? 'units' : 'shares', value: usd(a.units * a.price) })),
-  { ...cash, amount: cash.value.toFixed(2), unit: 'cUSD', value: usd(cash.value) },
+  { ...cash, amount: cash.value.toFixed(2), unit: 'dollars', value: usd(cash.value) },
 ];
 
 function Side({ mine }: { mine: boolean }) {

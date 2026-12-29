@@ -88,7 +88,7 @@ export function AssetScreen({ interactive }: { interactive?: boolean }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5em' }}><span className="phone__cta">Buy</span><span className="phone__cta phone__cta--line">Sell</span></div>
       <div style={{ padding: '0.3em 0.4em', display: 'grid', gap: '0.4em' }}>
         <p className="phone__name">You hold {asset.units} shares.</p>
-        <p className="phone__meta">Your shares are worth {usd(asset.units * asset.price)}. This number is decrypted on your device and shown only to you.</p>
+        <p className="phone__meta">Your shares are worth {usd(asset.units * asset.price)}. This number is unlocked on your device and shown only to you.</p>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5em' }}>
         {[['Dividend', `${usd(asset.dividend!)} a share`], ['Network', 'BNB Chain']].map(([k, v]) => <div key={k} className="phone__panel"><p className="phone__meta">{k}</p><p className="phone__name" style={{ fontSize: '0.8em' }}>{v}</p></div>)}
@@ -142,11 +142,11 @@ export function OrderScreen() {
       <div className="phone__panel" ref={root} style={{ display: 'grid', justifyItems: 'center', gap: '0.5em', padding: '1.2em 0.8em' }}>
         <div className="phone__row"><Token mark={asset.mark} tone={asset.tone} ink={asset.ink} style={{ fontSize: '0.6em' }} /><span className="phone__name">{asset.symbol}</span></div>
         <p className="phone__big num" style={{ fontSize: '2.2em' }}>${amount || '0'}</p>
-        <p className="phone__meta num" role="status" style={{ textAlign: 'center' }}>{sent ? 'Your order joined the batch, and its amount is encrypted.' : `That buys about ${(value / asset.price).toFixed(3)} shares.`}</p>
+        <p className="phone__meta num" role="status" style={{ textAlign: 'center' }}>{sent ? 'Your order joined a group, and its amount is encrypted.' : `That buys about ${(value / asset.price).toFixed(3)} shares.`}</p>
       </div>
       <div className="phone__row" style={{ padding: '0 0.4em' }}>
         <Token mark={cash.mark} tone={cash.tone} ink={cash.ink} style={{ fontSize: '0.8em' }} />
-        <div><p className="phone__name">Cash</p><p className="phone__meta">{cash.symbol}</p></div>
+        <div><p className="phone__name">Cash</p><p className="phone__meta">You can invest this.</p></div>
         <p className="phone__name num">{usd(cash.value)}</p>
       </div>
       <div className="keypad">
@@ -160,8 +160,8 @@ export function OrderScreen() {
 }
 
 const LIMITS = {
-  Buy: { price: 173.28, amount: ['You will spend', '$150.00'], when: 'Your order joins a batch when NVIDIA costs this much or less.' },
-  Sell: { price: 191.52, amount: ['You will sell', '2 shares'], when: 'Your order joins a batch when NVIDIA costs this much or more.' },
+  Buy: { price: 173.28, amount: ['You will spend', '$150.00'], when: 'Your order is placed when NVIDIA costs this much or less.' },
+  Sell: { price: 191.52, amount: ['You will sell', '2 shares'], when: 'Your order is placed when NVIDIA costs this much or more.' },
 } as const;
 
 /** A waiting limit order, with a switch between buying and selling. */
@@ -195,7 +195,7 @@ export function LimitScreen() {
       </ul>
       <div className="phone__panel phone__row" style={{ marginBlockStart: 'auto' }}>
         <Lock width="1.4em" height="1.4em" />
-        <div><p className="phone__name">Other people see this.</p><p className="phone__meta mono">0x4be2…f913</p></div>
+        <div><p className="phone__name">Other people see only this code.</p><p className="phone__meta mono">0x4be2…f913</p></div>
       </div>
     </>
   );
@@ -204,7 +204,7 @@ export function LimitScreen() {
 const NEWS = [
   { ...assets[1], title: 'Apple paid you a dividend.', date: 'Dec 11, 2026', body: 'You received $2.60 for your 10 shares.' },
   { ...assets[3], title: 'Your weekly plan ran.', date: 'Dec 7, 2026', body: 'It bought $50.00 of the T-bill fund.' },
-  { ...assets[0], title: 'Your order has settled.', date: 'Dec 4, 2026', body: 'You now hold 12.5 shares of NVIDIA.' },
+  { ...assets[0], title: 'Your order went through.', date: 'Dec 4, 2026', body: 'You now hold 12.5 shares of NVIDIA.' },
   { ...cash, title: 'Your cash arrived.', date: 'Dec 1, 2026', body: 'You added $1,000.00 to your account.' },
 ];
 

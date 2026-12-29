@@ -46,8 +46,9 @@ function SignIn() {
   };
 
   const byTestUser = <>
-    <BusyButton type="button" className="btn btn--secondary" aria-describedby="test-user" busy={tester.busy} onClick={() => void tester.run(() => data.useTestUser())}>Use a test user</BusyButton>
-    <p id="test-user" className="field__help">You get your own test account at once, with no email and no wallet.</p>
+    <BusyButton type="button" className="btn btn--secondary" aria-describedby="test-user" busy={tester.busy} onClick={() => void tester.run(() => data.useTestUser())}>Use a test account</BusyButton>
+    <p id="test-user" className="field__help">We make a wallet for you straight away. You don’t need an email or a wallet of your own.</p>
+    <p className="field__help">The wallet is kept only in this browser. If you clear the browser’s data, it is gone, so never send real money to it.</p>
     {tester.error && <Problem>{tester.error}</Problem>}
   </>;
   const byWallet = <>
@@ -57,7 +58,7 @@ function SignIn() {
   if (!data.emailSignIn) return (
     <>
       <Title focus="email">Open your account with a wallet.</Title>
-      <p>Bourse runs on BNB Chain’s test network. Your wallet will offer to add that network if it does not have it yet, and you do not need any tBNB.</p>
+      <p>Bourse runs on BNB Chain’s test network. Your wallet will offer to add that network if it does not have it yet, and we send you a little test BNB for the network fees.</p>
       <div className="form">{byWallet}</div>
       <p className="or"><span>You can also try it first.</span></p>
       <div className="ways">{byTestUser}</div>
@@ -80,8 +81,8 @@ function SignIn() {
   );
   return (
     <>
-      <Title focus="email">Open your account with an email.</Title>
-      <p>We create a wallet for you behind the scenes, so there is no extension to install and no seed phrase to keep.</p>
+      <Title focus="email">Open your account.</Title>
+      <p>You can use your email, or skip it and use a test account. We make a wallet for you either way, so there is nothing to install and no secret phrase to write down.</p>
       <form className="form" noValidate onSubmit={submitEmail}>
         <Field key="email" ref={input} id="email" label="Your email address" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} error={invalid} help={data.preview ? 'The preview keeps this in your browser and sends it nowhere.' : 'We only use it to sign you in.'} />
         {task.error && <Problem>{task.error}</Problem>}
@@ -97,9 +98,9 @@ const age = (iso: string) => { const b = new Date(`${iso}T00:00:00`), n = new Da
 
 /** `renewing` says whether an earlier check has run out or is about to. */
 export function Identity({ renewing, onDone }: { renewing?: 'late' | 'early'; onDone?: () => void }) {
-  // A test user comes with made-up details, so that trying the app takes one step less.
+  // A test account comes with made-up details, so that trying the app takes one step less.
   const invented = data.getAccount().session?.method === 'test';
-  const [form, setForm] = useState(invented ? { name: 'Test User', country: 'NG', birthDate: '1990-01-01' } : { name: '', country: '', birthDate: '' });
+  const [form, setForm] = useState(invented ? { name: 'Test Account', country: 'NG', birthDate: '1990-01-01' } : { name: '', country: '', birthDate: '' });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
   const list = useMemo(countries, []);
   const task = useTask();

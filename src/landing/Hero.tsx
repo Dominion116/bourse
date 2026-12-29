@@ -54,11 +54,12 @@ export function Hero({ band }: { band: ReactNode }) {
     <section ref={root} className="hero" aria-labelledby="hero-title">
       <Coins hero={root} />
       <div className="hero__copy container">
-        <p className="hero__lede">Own US stocks and keep the numbers to yourself.</p>
+        <p className="hero__lede">Buy US stocks without showing anyone how much you own.</p>
         <h1 id="hero-title" className="hero__word display" aria-label="Bourse">
           {[...'Bourse'].map((letter, i) => <span key={i} aria-hidden="true" style={{ '--i': i } as CSSProperties}>{letter}</span>)}
         </h1>
-        <a className="btn hero__cta" data-cta href={APP_URL}>Start investing</a>
+        <a className="btn hero__cta" data-cta href={APP_URL}>Try it with test money</a>
+        <p className="hero__note">You get your own wallet and test money. You don’t need an email.</p>
       </div>
       <div ref={phones} className="hero__phones">
         <div className="hero__phone hero__phone--b"><div><Phone decorative><AssetScreen /></Phone></div></div>

@@ -4,7 +4,7 @@
 
 # Bourse
 
-**Own US stocks and keep the numbers to yourself.**
+**Buy US stocks without showing anyone how much you own.**
 
 [![Live app](https://img.shields.io/badge/Live_app-usebourse.pages.dev-0b0b0b?style=flat-square)](https://usebourse.pages.dev)
 [![Network: BSC testnet](https://img.shields.io/badge/Network-BSC_testnet-f0b90b?style=flat-square&logo=bnbchain&logoColor=white)](#contracts)
@@ -12,33 +12,56 @@
 [![Solidity 0.8.27](https://img.shields.io/badge/Solidity-0.8.27-363636?style=flat-square&logo=solidity)](onchain)
 [![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
-[Features](#features) • [Try it](#try-it) • [Privacy](#who-can-see-what) • [How it works](#how-an-order-works) • [Contracts](#contracts) • [Run it](#run-it-yourself) • [Mainnet](#the-path-to-mainnet)
+[Try it](#try-it) • [Features](#features) • [Limit orders](#limit-orders-are-encrypted) • [Who can see what](#who-can-see-what) • [Word list](#word-list) • [For developers](#for-developers)
 
 ![The Bourse landing page, with the headline "Own US stocks and keep the numbers to yourself"](.github/images/landing.png)
 
 </div>
 
-Bourse is an investing app for tokenized US stocks and a Treasury bill fund on BNB Chain. Your balances, order sizes, limit prices, dividends and plans stay encrypted onchain with [Zama's FHEVM](https://docs.zama.org/), which lets a contract do sums on numbers it cannot read. Prices and rules are public.
+When you buy stocks through a crypto wallet, anyone can look up how much you own. Bourse lets you buy digital versions of US stocks while your amounts stay encrypted, which means scrambled into a code that only you can unlock.
 
-## Why it exists
+It is for people who want US stocks and government bonds but cannot open an account with a US broker, which is the case for many people in Africa and Asia. Digital stocks give them a way in, but they also put everything a person owns on public display. That is a real danger in places where visible wealth attracts fraud and extortion.
 
-Many retail investors in Africa and Asia want to own US stocks and Treasuries, but they cannot open a US brokerage account. Tokenized stocks on BNB Chain give them a way in, because all they need is a wallet.
+- **You choose a stock.** You can buy digital versions of NVIDIA, Apple and Tesla shares, or a fund that follows short-term loans to the US government.
+- **Your amounts are encrypted before they leave your browser.** You can let one accountant read them, and nobody else can.
+- **Other people see only a code.** They can see that you placed an order, but not how large it was.
 
-That solves one problem and creates another, because every purchase from a wallet is public. Anyone can look up an address and see the whole portfolio and every trade. Where visible wealth attracts fraud and extortion, the people with the most to gain have the best reason to stay away.
+**Bourse runs on a test network with test money.** Nothing in it has real value, and you do not need to spend anything to try it.
 
-Bourse keeps the convenience and removes the exposure. This is one real testnet account, as its owner sees it and as everyone else does:
+## Try it
 
-![The "This is what other people see" screen. On the left are the owner's real amounts, and on the right is the code that everybody else finds in place of each one](.github/images/what-others-see.png)
+You do not need an email, a wallet or any money. It takes about ten minutes, and some of that is waiting for a group of orders to close.
+
+1. **Open your account.** Go to the [app](https://usebourse.pages.dev/app/) and select **Use a test account**. Your browser makes you a real wallet, with its own address on BNB Chain's test network.
+2. **Pass the identity check.** Made-up details are filled in for you, so select **Verify my identity**. Bourse sends your wallet a little test BNB at this point, which pays the network fees.
+3. **Add test dollars.** Keep the amount or change it, and select **Add $500**. Then select **Open my portfolio**.
+4. **Buy a stock.** Open **Invest**, choose **NVDAon**, which follows the price of NVIDIA, and select **Buy NVDAon**. Choose **$50**. If yours is the only order in the group, select **Join on my own anyway**. If somebody else is there, select **Buy $50 of NVDAon**. Your own device encrypts the amount, which can take up to a minute.
+5. **Settle it and claim it.** The group stays open for three minutes. Select **Settle now** when the button appears, then **Claim your shares**, and then **Close this order**.
+6. **Place a limit order.** Select **Buy NVDAon** again, and then **At a price I set**. Enter an amount, choose **5% lower**, and select **Create this limit order**. The order now waits on the same page.
+7. **See what is public.** Open **What others see**. It puts your real amounts next to the codes that everybody else finds.
+
+If you have more time, open **Income** and select **Announce a test dividend**, and then claim your part of it.
+
+**To find your wallet,** select your address at the top of the app. You can copy the address, or select **See your wallet on the public record**.
+
+> [!IMPORTANT]
+> The wallet of a test account is kept only in the browser you made it in. If you clear that browser's data, the wallet is gone for good. Never send real money to it.
+
+You can also sign in with an email, or with a wallet you already have. To look around without an account, open the [app with example data](https://usebourse.pages.dev/app/?preview).
 
 ## Features
 
-- **Private portfolio:** your browser decrypts your balances for you, and nobody else can read them.
-- **Private orders:** your browser encrypts each order, which then settles in a batch with other people's orders.
-- **Private dividends:** the dividend for each share is public, and what it adds up to for you is encrypted.
-- **Limit orders:** you can buy or sell at a price you choose, and both that price and the amount stay encrypted while the order waits.
-- **Plans:** you can invest on a schedule, with an encrypted amount and a budget that the plan can never exceed.
-- **Sharing:** you can let one accountant read your balances, dividends and order sizes, and stop at any time.
-- **Statements:** you can export a CSV file that is built on your device.
+This is one test account, as its owner sees it and as everyone else does:
+
+![The "This is what other people see" screen. On the left are the owner's real amounts, and on the right is the code that everybody else finds in place of each one](.github/images/what-others-see.png)
+
+- **A private portfolio:** your amounts are unlocked on your own device, and nobody else can read them unless you share them.
+- **Private orders:** your browser encrypts the amount, and your order goes through in a group with other people's orders.
+- **Limit orders:** you can buy or sell at a price you choose, and both the price and the amount are encrypted.
+- **Private dividends:** the dividend for each share is public, but the amount you receive is encrypted.
+- **Plans:** you can buy a little every week or month, with an encrypted amount and a budget that the plan never goes over.
+- **Sharing:** you can let one accountant read your balances, dividends and order sizes, and you can stop at any time.
+- **Statements:** you can save a file of your activity, which is built on your own device.
 
 | Your portfolio | An order in its batch |
 |---|---|
@@ -58,21 +81,21 @@ Every screen works on a phone too.
 
 The app screenshots show a real account on BSC testnet, and the shares and dollars in it are test copies.
 
-## Try it
+## Limit orders are encrypted
 
-1. Open the [app](https://usebourse.pages.dev/app/) and select **Use a test user**. You can also sign in with an email or your own wallet.
-2. Pass the identity check, which is filled in for you, and add test dollars.
-3. Open **Invest** and buy some NVDAon. If you are alone in the batch, it can settle after three minutes.
-4. Select **Settle now**, and then claim your shares.
-5. Open **Income**, announce a test dividend and claim it.
-6. Open **What others see**.
+A limit order waits until the market reaches a price you choose. On a public network, a waiting order can show everyone your price and your amount. On Bourse, both are encrypted.
 
-> [!TIP]
-> You do not need any tBNB, because Bourse sends you some for the network fees. Encrypting an order can take up to a minute, because your own device does the work.
+![Two limit orders for Apple. One waits to sell at a higher price, and the other has been placed because the price was right](.github/images/limit-orders.png)
 
-To look around without an account, open the [app with example data](https://usebourse.pages.dev/app/?preview).
+**What is hidden:** the price you chose and the amount. If you share your account, your accountant can read the amount once the order is placed, but never the price.
+
+**What is still public:** that the order exists, which stock it is for, whether you are buying or selling, when it was checked and when it ends.
+
+Bourse checks waiting orders after the public price changes, at most about once an hour. A limit order starts when the price is right, but it does not guarantee the final price, because the trade goes through a few minutes later. If your order is the only one in its group, the public total can show whether it was placed and how large it was.
 
 ## Who can see what
+
+A batch is a group of orders that go through together at one price.
 
 | Information | Who can read it | What is public |
 |---|---|---|
@@ -97,7 +120,24 @@ Bourse itself cannot read a balance or an order.
 > - **Three investors are not a promise.** An order can be for zero, and nobody can tell.
 > - **Sharing cannot be undone for the past.** An accountant keeps access to whatever they could already read.
 
-## How an order works
+## Word list
+
+| Word | What it means |
+|---|---|
+| Wallet | An account on a public network. It has an address that everyone can see, and a secret key that proves it is yours. |
+| Testnet | A test network. It works like the real one, but nothing on it is worth real money. |
+| Encrypted | Scrambled into a code that only you, and anyone you choose to share with, can unlock. |
+| Batch | A group of orders that go through together at one price, so that only their total is shown. |
+| Limit order | An order that waits until the market reaches a price you choose. |
+| Dividend | Money that a company pays to the people who own its shares. |
+
+## For developers
+
+Balances, order sizes, limit prices, dividends and plans are encrypted onchain with [Zama's FHEVM](https://docs.zama.org/), which lets a contract do sums on numbers it cannot read. Prices and rules are public.
+
+[An order](#how-an-order-works) • [A limit order](#how-a-limit-order-is-checked) • [Contracts](#contracts) • [How it is built](#how-it-is-built) • [Run it yourself](#run-it-yourself) • [The path to mainnet](#the-path-to-mainnet)
+
+### How an order works
 
 ```mermaid
 sequenceDiagram
@@ -116,9 +156,7 @@ sequenceDiagram
 
 Anyone can settle a batch that is ready. A keeper can do it for people who leave, so an order never depends on somebody staying on the page. If a closed batch cannot trade within an hour, it is canceled and everyone can take their money back.
 
-### How a limit order hides its price
-
-![Two limit orders for Apple. One waits to sell at a higher price, and the other has been placed because the price was right](.github/images/limit-orders.png)
+### How a limit order is checked
 
 A limit order stores an encrypted price and an encrypted amount, and the money stays in your account. After the public price changes, the keeper asks the `LimitOrders` contract to check it:
 
@@ -128,7 +166,7 @@ A limit order stores an encrypted price and an encrypted amount, and the money s
 
 The limit starts the order, but it does not guarantee a price, because the batch trades a few minutes later. A check that is alone in its batch gives its outcome away through the public total, so the keeper checks orders together and holds a lone one back for up to six hours. Only the keeper and the owner of an order can check it. Otherwise, anyone could test one order over and over until they knew its limit.
 
-## Contracts
+### Contracts
 
 All 26 contracts run on BNB Chain testnet (chain 97), and their source code is verified on BscScan and Sourcify. The [contracts guide](onchain/README.md) explains what each one does.
 
@@ -154,19 +192,19 @@ All 26 contracts run on BNB Chain testnet (chain 97), and their source code is v
 | TBILL | [`0x2730…a541`](https://testnet.bscscan.com/address/0x27301327c319222f896de78518e26ef50c88a541) | [`0x13aa…c6cb`](https://testnet.bscscan.com/address/0x13aa92e6d3e472385c78c11fcd22dc8b522ac6cb) | [`0xc687…8154`](https://testnet.bscscan.com/address/0xc6872b64f9d8d115513ee4004d05f97bb84a8154) | [`0xdb03…435b`](https://testnet.bscscan.com/address/0xdb03649d7167cef786c28e91fbe6df3a284a435b) |
 <!-- contracts:end -->
 
-## How it is built
+### How it is built
 
 | Part | Where | What it uses |
 |---|---|---|
 | Contracts | [`onchain/`](onchain/README.md) | Solidity on FHEVM, OpenZeppelin's confidential contracts (ERC-7984) and Hardhat 3 |
 | App | [`src/`](src) | React, Vite, TypeScript, viem and `@fhevm/sdk`, which runs in a web worker |
-| Sign-in | [`src/data/chain/`](src/data/chain) | Privy for email, a wallet you already have, or a test user that the browser makes |
+| Sign-in | [`src/data/chain/`](src/data/chain) | Privy for email, a wallet you already have, or a test account whose wallet the browser makes |
 | Server | [`functions/`](functions) | Three Cloudflare Pages functions: the identity check, tBNB for fees, and past prices |
 | Keeper | [`.github/workflows/`](.github/workflows) | A GitHub Actions job that updates prices, runs plans, checks limit orders and settles batches. It has no special access to anyone's amounts |
 
 **Tests:** 102 tests cover every line of the contracts, and some of them run the app's own data layer against those contracts. Each encrypted step stays under half of Zama's limits for one transaction, measured on the local mock.
 
-## Run it yourself
+### Run it yourself
 
 You need Node 22.23.4 or newer. The contracts have their own packages, and the repository opens in a GitHub Codespace with them installed.
 
@@ -194,7 +232,7 @@ npm test
 
 The [contracts guide](onchain/README.md) covers deployment, the keeper and what each encrypted step costs.
 
-## The path to mainnet
+### The path to mainnet
 
 The real tokens already trade on BNB Chain mainnet, and the contracts already support both of Zama's BNB configurations. These parts would change:
 

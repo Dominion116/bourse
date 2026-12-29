@@ -21,7 +21,7 @@ const PILLS = [
 function Secret({ pill }: { pill: { symbol: string; mark: string; tone: string; ink?: string; secret?: string } }) {
   const [shown, setShown] = useState(false);
   return (
-    <button type="button" className="pill pill--secret" data-shown={shown} aria-pressed={shown} aria-label={shown ? `This account holds ${pill.secret} of ${pill.symbol}.` : `Decrypt the ${pill.symbol} amount.`} onClick={() => setShown(!shown)}>
+    <button type="button" className="pill pill--secret" data-shown={shown} aria-pressed={shown} aria-label={shown ? `This account holds ${pill.secret} of ${pill.symbol}.` : `Unlock the ${pill.symbol} amount.`} onClick={() => setShown(!shown)}>
       <Token mark={pill.mark} tone={pill.tone} ink={pill.ink} /><span>{pill.secret}</span>
     </button>
   );
@@ -38,9 +38,9 @@ export function Statement() {
   return (
     <section ref={root} className="statement" data-theme="dark" data-nav-dark aria-labelledby="statement-title">
       <div ref={field} className="statement__field container">
-        <h2 id="statement-title" className="display statement__title">Most onchain trades are public. Your amounts stay private.</h2>
-        <p className="statement__why">Many retail investors in Africa and Asia want US stocks and Treasuries, but they cannot open a US brokerage account. Tokenized stocks give them a way in, and Bourse keeps what they own private.</p>
-        <p className="subtle statement__hint">You can decrypt a blurred amount by selecting it.</p>
+        <h2 id="statement-title" className="display statement__title">Most crypto trades are public. Your amounts stay private.</h2>
+        <p className="statement__why">Many people in Africa and Asia want US stocks and government bonds, but they cannot open an account with a US broker. Digital versions of US stocks give them a way in, and Bourse keeps what they own private.</p>
+        <p className="subtle statement__hint">You can unlock a blurred amount by selecting it.</p>
         {PILLS.map((p, i) => (
           <div key={i} className={`statement__pill ${i > 0 && i !== 2 && i !== 3 && i !== 6 && i !== 8 ? 'statement__pill--wide' : ''}`} data-n={i} style={{ left: `${p.x}%`, top: `${p.y}%`, '--d': p.depth, '--s': p.scale } as CSSProperties}>
             {'secret' in p ? <Secret pill={p} /> : <span className="pill"><Token mark={p.mark} tone={p.tone} ink={p.ink} /><span>{p.symbol}</span></span>}

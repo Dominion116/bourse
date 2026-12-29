@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, Mark, MenuIcon, Person } from '../components/icons';
 import { data } from '../data';
 import type { Session } from '../data/types';
+import { scan } from '../docs/contracts';
 import { NAV, NavLink } from './Shell';
 import { shortAddress } from './store';
 
@@ -41,9 +42,10 @@ export function AppHeader({ session, full, onPrivacy }: Props) {
             <div className="menu">
               <button ref={account} type="button" className="menu__button" aria-expanded={open === 'account'} aria-controls={id} onClick={() => flip('account')}><span className="sr-only">Account </span><Person /><span className="num">{shortAddress(session.address)}</span><ChevronDown width="16" height="16" /></button>
               <div id={id} className="menu__panel" hidden={open !== 'account'}>
-                <p className="menu__who">{session.email ? `You signed in as ${session.email}.` : session.method === 'test' ? 'You are using a test user, which this browser keeps.' : 'You signed in with your own wallet.'}</p>
+                <p className="menu__who">{session.email ? `You signed in as ${session.email}.` : session.method === 'test' ? 'You are using a test account, which is kept only in this browser.' : 'You signed in with your own wallet.'}</p>
                 <ul>
                   <li><button type="button" onClick={copy}>{copied ? 'The address is copied' : 'Copy your address'}</button></li>
+                  {!data.preview && <li><a href={scan(session.address)} target="_blank" rel="noreferrer">See your wallet on the public record<span className="sr-only"> (opens in a new tab)</span></a></li>}
                   <li><button type="button" onClick={() => { close(); onPrivacy(); }}>See who can read what</button></li>
                   <li><a href="/">Visit the Bourse website</a></li>
                   <li><button type="button" onClick={() => { close(); history.replaceState(null, '', location.pathname + location.search + '#/'); void data.signOut(); }}>Sign out</button></li>
