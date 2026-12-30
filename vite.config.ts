@@ -19,7 +19,7 @@ const head = (): Plugin => ({
         link({ rel: 'canonical', href: url }),
         meta('og:type', 'website'), meta('og:site_name', 'Bourse'), meta('og:url', url), meta('og:title', title), meta('og:description', description),
         meta('og:image', `${SITE}/share.png`), meta('og:image:width', '1200'), meta('og:image:height', '630'),
-        meta('og:image:alt', 'The name Bourse in large letters above two phones and several coins, with the words: Own US stocks and keep the numbers to yourself.'),
+        meta('og:image:alt', 'The name Bourse in large letters above two phones and several coins, with the words: Buy US stocks without showing anyone how much you own.'),
         meta('twitter:card', 'summary_large_image'),
       ]),
       { tag: 'noscript', children: 'Bourse needs JavaScript. Turn it on in your browser, and then load this page again.', injectTo: 'body' },
