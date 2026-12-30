@@ -42,7 +42,7 @@ npm run check:testnet # BSC testnet with DEPLOYER_PRIVATE_KEY: deploy, encrypt, 
 4. **Source code:** run `npm run verify`. Sourcify needs no key, and `ETHERSCAN_API_KEY` adds BscScan.
 5. **Website:** in the main folder, run `npm run readme` to put the addresses in the main README. Commit it with the two files in `deployments/`, then deploy the site again so that its server functions have the addresses.
 6. **Check:** run `npm run round`. Three new investors go through every flow.
-7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due, checks limit orders and settles batches. `npm run keeper` does one visit by hand.
+7. **Keeper:** set the GitHub Actions variable `KEEPER_ENABLED` to `true`. Each visit updates prices, runs plans that are due, checks limit orders and settles batches. A run visits every five minutes for five and a half hours, and then starts the next run. `npm run keeper` does one visit by hand.
 
 After changing a contract, run `npm run abis` to update `abi.ts`.
 
