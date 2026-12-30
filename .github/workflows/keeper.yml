@@ -1,25 +1,39 @@
-# Updates prices, runs plans that are due and settles batches on BSC testnet.
+# Updates prices, runs plans that are due, checks limit orders and settles batches on BSC testnet.
 #
-# It is off until the repository variable KEEPER_ENABLED is set to "true". While the repository is private, a run every
-# five minutes uses about 8,600 Actions minutes a month. Public repositories run it for free.
+# It is off until the repository variable KEEPER_ENABLED is set to "true". Set it to anything else to stop it: the run in
+# progress is then the last one, and you can cancel that run by hand.
+#
+# GitHub often starts scheduled runs hours late. So each run stays on for five and a half hours and visits every five
+# minutes, and then starts the next one. The schedule only brings the keeper back if that chain ever breaks.
 name: Keeper
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to stay on. Zero makes one visit. Leave it empty for the usual time.
+        default: ''
+      chained:
+        description: Set by the run before this one.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Only one run works at a time, and the next one waits for it.
 concurrency:
   group: keeper
 
 jobs:
   visit:
-    if: github.event_name == 'workflow_dispatch' || vars.KEEPER_ENABLED == 'true'
+    if: vars.KEEPER_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && !inputs.chained)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
+    outputs:
+      finished: ${{ steps.visits.outputs.finished }}
     defaults:
       run:
         working-directory: onchain
@@ -33,7 +47,24 @@ jobs:
           cache: npm
           cache-dependency-path: onchain/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npm run keeper
+      - id: visits
+        run: bash scripts/keep-visiting.sh "${MINUTES:-330}"
         env:
+          # Without KEEPER_ENABLED, a run by hand makes one visit.
+          MINUTES: ${{ inputs.minutes || (vars.KEEPER_ENABLED != 'true' && '0') || '' }}
           KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
           BSC_TESTNET_RPC_URL: ${{ vars.BSC_TESTNET_RPC_URL || 'https://bsc-testnet.bnbchain.org' }}
+
+  # This is a separate job, so that the keeper's own packages never hold a token that can start workflows.
+  next:
+    needs: visit
+    # A run that broke before its time was up does not start another, so a fault can never repeat in a tight loop.
+    if: ${{ !cancelled() && needs.visit.outputs.finished == 'true' && vars.KEEPER_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run keeper.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f chained=true
+        env:
+          GH_TOKEN: ${{ github.token }}
